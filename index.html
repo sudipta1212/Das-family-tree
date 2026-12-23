@@ -3,177 +3,387 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>বংশানুক্রম ছক | Das Family Tree</title>
+  <title>বংশানুক্রম ছক | Das Family Heritage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root {
-      --bg-1: #140f0c;
-      --bg-2: #261b14;
-      --gold: #e6be6a;
-      --gold-soft: rgba(230, 190, 106, 0.22);
-      --card: #fdf8ee;
-      --ink: #241811;
-      --muted: #6f5a4a;
-      --accent: #a63a2b;
+      --bg-deep: #060b19;
+      --bg-mid: #0d1936;
+      --gold: #f5cb6e;
+      --gold-glow: rgba(245, 203, 110, 0.45);
+      --glass-bg: rgba(16, 28, 58, 0.72);
+      --glass-border: rgba(245, 203, 110, 0.28);
+      --card-bg: rgba(255, 252, 245, 0.96);
+      --card-ink: #131c31;
+      --accent: #e15f41;
+      --text-light: #eef2ff;
+      --text-muted: #9eb0d6;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: 'Hind Siliguri', sans-serif;
-      background: radial-gradient(circle at 20% 15%, #3a271b 0%, var(--bg-1) 65%);
-      color: var(--card);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(30, 64, 175, 0.32), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.18), transparent 45%),
+        linear-gradient(145deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #070d1f 100%);
+      color: var(--text-light);
       overflow: hidden;
       height: 100vh;
+      width: 100vw;
+      position: relative;
     }
+
+    /* Background Floating Particles */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.65;
+    }
+
+    /* Top Glass Header */
     header {
       position: fixed;
-      top: 14px; left: 14px; right: 14px;
-      z-index: 20;
+      top: 16px; left: 16px; right: 16px;
+      z-index: 25;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px;
-      border-radius: 16px;
-      background: rgba(20, 15, 12, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-soft);
-      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+      padding: 12px 20px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
     }
+
     .brand {
-      display: flex; align-items: center; gap: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .om {
-      width: 42px; height: 42px; border-radius: 50%;
+
+    .om-badge {
+      width: 46px; height: 46px;
+      border-radius: 50%;
       display: grid; place-items: center;
-      background: linear-gradient(135deg, #f3d286, #b88228);
-      color: #241409; font-weight: 700; font-size: 22px;
-      box-shadow: 0 0 20px rgba(230, 190, 106, 0.4);
+      background: linear-gradient(135deg, #ffe599 0%, #d49b35 60%, #9a6716 100%);
+      color: #161005;
+      font-weight: 700;
+      font-size: 24px;
+      box-shadow: 0 0 24px var(--gold-glow);
+      animation: pulseGlow 3.2s ease-in-out infinite;
     }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 203, 110, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 32px rgba(245, 203, 110, 0.65); transform: scale(1.04); }
+    }
+
     .brand h1 {
       font-family: 'Tiro Bangla', serif;
-      font-size: 20px; color: var(--gold); line-height: 1.1;
+      font-size: 22px;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #fff6dc, #f5cb6e, #ffd88a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
     }
-    .brand p { font-size: 12px; color: #d8c7ad; }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .controls {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
+
+    .search-box {
+      position: relative;
+    }
+
     input[type="search"] {
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      background: rgba(6, 11, 25, 0.55);
       color: #fff;
       outline: none;
-      width: 210px;
+      width: 220px;
       font-family: inherit;
+      font-size: 13.5px;
+      transition: all 0.25s ease;
     }
-    input[type="search"]::placeholder { color: #cbbba3; }
+
+    input[type="search"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 203, 110, 0.18);
+      width: 250px;
+    }
+
+    input[type="search"]::placeholder { color: #8ea1c8; }
+
     button {
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(230, 190, 106, 0.14);
+      border: 1px solid var(--glass-border);
+      background: rgba(245, 203, 110, 0.14);
       color: var(--gold);
       cursor: pointer;
       font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+
     button:hover {
-      background: var(--gold);
-      color: #1c120b;
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, #f5cb6e, #d49b35);
+      color: #0b1224;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(245, 203, 110, 0.3);
     }
-    #canvas { width: 100vw; height: 100vh; }
+
+    /* Main SVG Canvas */
+    #canvas {
+      position: relative;
+      z-index: 5;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    #canvas:active { cursor: grabbing; }
+
     .link {
       fill: none;
-      stroke: rgba(230, 190, 106, 0.45);
-      stroke-width: 2px;
-      transition: stroke 0.25s ease;
+      stroke: url(#linkGrad);
+      stroke-width: 2.2px;
+      opacity: 0.72;
+      transition: opacity 0.3s ease, stroke-width 0.3s ease;
     }
+
+    .node-group { cursor: pointer; }
+
     .node-rect {
-      fill: var(--card);
-      stroke: var(--gold);
+      fill: var(--card-bg);
+      stroke: #e2b85b;
       stroke-width: 2px;
-      rx: 12;
-      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
-      cursor: pointer;
-      transition: transform 0.2s ease;
+      rx: 13;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+      transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .node-rect.has-children { stroke: #d49b35; stroke-width: 2.5px; }
-    .node-rect.match { fill: #ffe599; stroke: var(--accent); stroke-width: 3px; }
+
+    .node-group:hover .node-rect {
+      stroke: #ffe599;
+      stroke-width: 3px;
+      filter: drop-shadow(0 0 18px rgba(245, 203, 110, 0.55));
+      transform: translateY(-2px);
+    }
+
+    .node-rect.root-node {
+      fill: linear-gradient(135deg, #fff5d6, #f5cb6e);
+      fill: #fff3cc;
+      stroke: #f5cb6e;
+      stroke-width: 3px;
+    }
+
+    .node-rect.match {
+      fill: #ffe08a;
+      stroke: var(--accent);
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 0 22px rgba(225, 95, 65, 0.7));
+    }
+
     .node-title {
-      fill: var(--ink);
+      fill: var(--card-ink);
       font-size: 13.5px;
       font-weight: 700;
       pointer-events: none;
     }
-    .badge {
-      fill: var(--accent);
+
+    .node-sub {
+      fill: #64748b;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
+      pointer-events: none;
     }
+
+    .toggle-dot {
+      fill: #0f1d3f;
+      stroke: var(--gold);
+      stroke-width: 1.8px;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-text {
+      fill: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Footer Credit Badge */
+    .credit {
+      position: fixed;
+      bottom: 16px;
+      right: 18px;
+      z-index: 20;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      font-size: 12px;
+      color: var(--text-muted);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .credit span { color: var(--gold); font-weight: 600; }
+
+    /* Profile Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50;
-      background: rgba(0,0,0,0.65);
+      background: rgba(4, 8, 20, 0.72);
+      backdrop-filter: blur(6px);
       display: none; place-items: center; padding: 20px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       width: min(440px, 100%);
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 20px;
-      padding: 24px;
-      border: 2px solid var(--gold);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      animation: popIn 0.25s ease;
+      background: linear-gradient(160deg, #101e3f, #0a1329);
+      color: var(--text-light);
+      border-radius: 22px;
+      padding: 26px;
+      border: 1px solid var(--gold);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65), 0 0 30px rgba(245, 203, 110, 0.15);
+      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.88) translateY(16px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 24px; margin-bottom: 6px; }
-    .modal p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .modal .gen-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 203, 110, 0.16);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .modal h2 {
+      font-family: 'Tiro Bangla', serif;
+      font-size: 26px;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .modal .lineage {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 18px;
+    }
     .modal .close-btn {
-      background: var(--ink); color: var(--gold); border: none; padding: 9px 18px;
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #f5cb6e, #d49b35);
+      color: #0b1224;
+      border: none;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
+  <canvas id="particles"></canvas>
+
   <header>
     <div class="brand">
-      <div class="om">ॐ</div>
+      <div class="om-badge">ॐ</div>
       <div>
         <h1>বংশানুক্রম ছক</h1>
         <p>ক্লিক করে শাখা খুলুন/বন্ধ করুন • ড্র্যাগ ও জুম করুন</p>
       </div>
     </div>
     <div class="controls">
-      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: নগেন্দ্র)..." />
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: সুদীপ্ত)..." />
+      </div>
       <button id="expandAllBtn">সব খুলুন</button>
+      <button id="collapseBtn">সংকুচিত</button>
       <button id="resetViewBtn">রিসেট ভিউ</button>
     </div>
   </header>
 
-  <svg id="canvas"></svg>
+  <svg id="canvas">
+    <defs>
+      <linearGradient id="linkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f5cb6e" stop-opacity="0.95" />
+        <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.7" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="credit">Prepared by <span>Sudipta Das</span></div>
 
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
+      <div class="gen-tag" id="mGen"></div>
       <h2 id="mName"></h2>
-      <p id="mMeta"></p>
+      <div class="lineage" id="mLineage"></div>
       <button class="close-btn" id="closeModal">বন্ধ করুন</button>
     </div>
   </div>
 
   <script>
+    // ===== Floating Golden Particles Background =====
+    const pCanvas = document.getElementById('particles');
+    const pCtx = pCanvas.getContext('2d');
+    let pWidth = pCanvas.width = window.innerWidth;
+    let pHeight = pCanvas.height = window.innerHeight;
+    const dots = Array.from({ length: 48 }, () => ({
+      x: Math.random() * pWidth,
+      y: Math.random() * pHeight,
+      r: Math.random() * 2 + 0.6,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      a: Math.random() * 0.55 + 0.2
+    }));
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+      for (const d of dots) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > pWidth) d.vx *= -1;
+        if (d.y < 0 || d.y > pHeight) d.vy *= -1;
+        pCtx.beginPath();
+        pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(245, 203, 110, ${d.a})`;
+        pCtx.fill();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===== Complete Family Tree Data =====
     const familyData = {
       name: "শ্রী রাম সেবক",
-      note: "আদি পুরুষ (বংশানুক্রম ছক)",
+      note: "আদি পুরুষ",
       children: [
         {
           name: "ব্রজরাম",
@@ -217,7 +427,17 @@
                       name: "শরৎ চন্দ্র",
                       children: [
                         { name: "উপেন্দ্র", children: [{ name: "বাবুল ও ৫ মেয়ে" }] },
-                        { name: "সুরেন্দ্র", children: [{ name: "নীরোদ", children: [{ name: "অপু", children: [{ name: "সুদীপ্ত" }] }] }] }
+                        {
+                          name: "সুরেন্দ্র",
+                          children: [
+                            {
+                              name: "নীরোদ",
+                              children: [
+                                { name: "অপু", children: [{ name: "সুদীপ্ত" }] }
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     },
                     {
@@ -263,42 +483,48 @@
       ]
     };
 
+    // ===== D3 Interactive Tree =====
     const width = window.innerWidth;
     const height = window.innerHeight;
     const svg = d3.select("#canvas").attr("viewBox", [0, 0, width, height]);
     const g = svg.append("g");
 
     const zoom = d3.zoom()
-      .scaleExtent([0.25, 2.5])
+      .scaleExtent([0.2, 2.8])
       .on("zoom", (event) => g.attr("transform", event.transform));
 
     svg.call(zoom);
 
-    const treeLayout = d3.tree().nodeSize([170, 125]);
+    const treeLayout = d3.tree().nodeSize([185, 130]);
     const root = d3.hierarchy(familyData);
+    let nodeIdCounter = 0;
     root.x0 = 0;
     root.y0 = 0;
 
-    // শুরুতে ৩য় স্তর পর্যন্ত খোলা রাখা
-    root.descendants().forEach(d => {
-      if (d.depth >= 3 && d.children) {
-        d._children = d.children;
-        d.children = null;
+    // Default open depth = 2
+    function collapseAfterDepth(node, maxDepth) {
+      if (node.depth >= maxDepth && node.children) {
+        node._children = node.children;
+        node._children.forEach(c => collapseAfterDepth(c, maxDepth));
+        node.children = null;
+      } else if (node.children) {
+        node.children.forEach(c => collapseAfterDepth(c, maxDepth));
       }
-    });
+    }
+    collapseAfterDepth(root, 3);
 
-    const initialTransform = d3.zoomIdentity.translate(width / 2, 140).scale(0.82);
+    const initialTransform = d3.zoomIdentity.translate(width / 2, 145).scale(0.85);
     svg.call(zoom.transform, initialTransform);
 
     function update(source, query = "") {
-      const duration = 550;
-      const nodes = root.descendants().reverse();
-      const links = root.links();
+      const duration = 520;
+      const treeData = treeLayout(root);
+      const nodes = treeData.descendants();
+      const links = treeData.links();
 
-      treeLayout(root);
-
+      // Links
       const link = g.selectAll("path.link")
-        .data(links, d => d.target.id || (d.target.id = Math.random()));
+        .data(links, d => d.target.id || (d.target.id = ++nodeIdCounter));
 
       const linkEnter = link.enter().append("path")
         .attr("class", "link")
@@ -307,20 +533,21 @@
           return diagonal(o, o);
         });
 
-      link.merge(linkEnter).transition().duration(duration)
+      link.merge(linkEnter).transition().duration(duration).ease(d3.easeCubicOut)
         .attr("d", d => diagonal(d.source, d.target));
 
-      link.exit().transition().duration(duration)
+      link.exit().transition().duration(duration).ease(d3.easeCubicIn)
         .attr("d", () => {
           const o = { x: source.x, y: source.y };
           return diagonal(o, o);
         }).remove();
 
-      const node = g.selectAll("g.node")
-        .data(nodes, d => d.id || (d.id = Math.random()));
+      // Nodes
+      const node = g.selectAll("g.node-group")
+        .data(nodes, d => d.id || (d.id = ++nodeIdCounter));
 
       const nodeEnter = node.enter().append("g")
-        .attr("class", "node")
+        .attr("class", "node-group")
         .attr("transform", `translate(${source.x0},${source.y0})`)
         .on("click", (event, d) => {
           if (d.children || d._children) {
@@ -330,75 +557,118 @@
             openModal(d);
           }
         })
-        .on("dblclick", (event, d) => {
-          event.stopPropagation();
+        .on("contextmenu", (event, d) => {
+          event.preventDefault();
           openModal(d);
         });
 
       nodeEnter.append("rect")
-        .attr("class", d => "node-rect" + ((d.children || d._children) ? " has-children" : ""))
-        .attr("x", -72)
-        .attr("y", -22)
-        .attr("width", 144)
-        .attr("height", 44);
+        .attr("class", d => "node-rect" + (d.depth === 0 ? " root-node" : ""))
+        .attr("x", -78)
+        .attr("y", -25)
+        .attr("width", 156)
+        .attr("height", 50);
 
       nodeEnter.append("text")
         .attr("class", "node-title")
         .attr("text-anchor", "middle")
-        .attr("dy", "0.35em")
-        .text(d => d.data.name.length > 16 ? d.data.name.slice(0, 16) + "…" : d.data.name);
+        .attr("dy", d => d.data.note ? "-0.15em" : "0.35em")
+        .text(d => d.data.name.length > 17 ? d.data.name.slice(0, 17) + "…" : d.data.name);
+
+      nodeEnter.filter(d => d.data.note).append("text")
+        .attr("class", "node-sub")
+        .attr("text-anchor", "middle")
+        .attr("dy", "1.25em")
+        .text(d => d.data.note);
+
+      // Expand/Collapse indicator circle
+      const toggle = nodeEnter.filter(d => d.children || d._children)
+        .append("g")
+        .attr("transform", "translate(0, 25)");
+      toggle.append("circle").attr("class", "toggle-dot").attr("r", 9);
+      toggle.append("text").attr("class", "toggle-text")
+        .attr("text-anchor", "middle").attr("dy", "0.35em");
 
       const nodeUpdate = node.merge(nodeEnter);
 
-      nodeUpdate.transition().duration(duration)
+      nodeUpdate.transition().duration(duration).ease(d3.easeCubicOut)
         .attr("transform", d => `translate(${d.x},${d.y})`);
 
       nodeUpdate.select("rect")
         .classed("match", d => query && d.data.name.toLowerCase().includes(query.toLowerCase()));
 
-      node.exit().transition().duration(duration)
+      nodeUpdate.select(".toggle-text")
+        .text(d => d.children ? "−" : "+");
+
+      node.exit().transition().duration(duration).ease(d3.easeCubicIn)
         .attr("transform", `translate(${source.x},${source.y})`)
+        .style("opacity", 0)
         .remove();
 
-      root.eachBefore(d => { d.x0 = d.x; d.y0 = d.y; });
+      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
     }
 
     function diagonal(s, d) {
-      return `M ${s.x} ${s.y + 22}
+      return `M ${s.x} ${s.y + 25}
               C ${s.x} ${(s.y + d.y) / 2},
                 ${d.x} ${(s.y + d.y) / 2},
-                ${d.x} ${d.y - 22}`;
+                ${d.x} ${d.y - 25}`;
     }
 
     function openModal(d) {
+      document.getElementById("mGen").textContent = `প্রজন্ম #${d.depth + 1}`;
       document.getElementById("mName").textContent = d.data.name;
-      const ancestors = d.ancestors().reverse().map(a => a.data.name).join(" → ");
-      document.getElementById("mMeta").textContent = `প্রজন্ম: ${d.depth + 1} | বংশধারা: ${ancestors}`;
+      const ancestors = d.ancestors().reverse().map(a => a.data.name).join("  →  ");
+      document.getElementById("mLineage").textContent = `বংশধারা: ${ancestors}`;
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
     document.getElementById("closeModal").onclick = () =>
       document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("modalBackdrop").onclick = (e) => {
+      if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
+    };
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      const q = e.target.value.trim();
-      if (q) {
-        root.descendants().forEach(d => {
-          if (d._children) { d.children = d._children; d._children = null; }
-        });
-      }
-      update(root, q);
-    });
+    function expandAll(node) {
+      if (node._children) { node.children = node._children; node._children = null; }
+      if (node.children) node.children.forEach(expandAll);
+    }
 
     document.getElementById("expandAllBtn").onclick = () => {
-      root.descendants().forEach(d => {
-        if (d._children) { d.children = d._children; d._children = null; }
-      });
+      expandAll(root);
       update(root, document.getElementById("searchInput").value.trim());
+    };
+
+    document.getElementById("collapseBtn").onclick = () => {
+      collapseAfterDepth(root, 2);
+      update(root, document.getElementById("searchInput").value.trim());
+      svg.transition().duration(600).call(zoom.transform, initialTransform);
     };
 
     document.getElementById("resetViewBtn").onclick = () =>
       svg.transition().duration(600).call(zoom.transform, initialTransform);
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim();
+      if (q) {
+        expandAll(root);
+        update(root, q);
+        const match = root.descendants().find(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
+        if (match) {
+          const targetTransform = d3.zoomIdentity
+            .translate(width / 2 - match.x * 1.05, height / 2 - match.y * 1.05)
+            .scale(1.05);
+          svg.transition().duration(700).call(zoom.transform, targetTransform);
+        }
+      } else {
+        update(root, "");
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      pWidth = pCanvas.width = window.innerWidth;
+      pHeight = pCanvas.height = window.innerHeight;
+    });
 
     update(root);
   </script>
