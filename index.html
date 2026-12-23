@@ -72,19 +72,16 @@
     .quote-card{margin-top:16px;padding:20px;border-radius:20px;background:linear-gradient(145deg,rgba(246,201,104,.18),rgba(15,26,51,.92));border:1.5px solid var(--gold);text-align:center}
     .quote-card h3{font-family:'Tiro Bangla',serif;font-size:24px;color:var(--gold)}
 
-    /* Arrow Tree */
     .arrow-tree-wrap{background:var(--panel);border:1px solid var(--gold-soft);border-radius:20px;padding:18px;overflow:auto}
     .tree-node{margin-left:22px;border-left:2px solid rgba(246,201,104,.45);padding-left:14px;margin-top:8px}
     .tree-node.root-node{margin-left:0;border-left:none;padding-left:0}
     .tree-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--card);color:var(--ink);border:1.5px solid #e2b85b;font-weight:600;cursor:pointer}
 
-    /* Verify Modal */
     .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,6,15,.84);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
     .modal-backdrop.open{display:flex}
     .modal-box{max-width:440px;width:100%;background:var(--panel-2);border:1.5px solid var(--gold);border-radius:20px;padding:20px}
     .code-pill{display:inline-block;padding:6px 14px;border-radius:10px;background:#060c1a;border:1px dashed var(--gold);color:var(--gold);font-weight:700;letter-spacing:2px;margin:8px 0}
 
-    /* Fullscreen Lightbox */
     #lightbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
     #lightbox.open{display:flex}
     #lightbox img{max-width:96vw;max-height:82vh;object-fit:contain;border-radius:12px;border:2px solid var(--gold)}
@@ -101,7 +98,7 @@
       <div class="om">ॐ</div>
       <div>
         <h1>বংশানুক্রম পোর্টাল</h1>
-        <p id="syncStatus">লোকাল মোড • লাইভ শেয়ারিংয়ের জন্য Cloud Sync হুক সক্রিয়</p>
+        <p id="syncStatus">ডিভাইস-লোকাল স্টোরেজ (অন্য ফোনে লাইভ সিঙ্কের জন্য ক্লাউড ডাটাবেস প্রয়োজন)</p>
       </div>
     </div>
     <div class="nav-tabs">
@@ -190,7 +187,7 @@
         </div>
         <div class="panel">
           <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);margin-bottom:8px;">ভুল তথ্য জানালে সরাসরি ইমেইল টেক্সট</h2>
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">কোনো তথ্য ভুল হলে লিখে পাঠালে <strong>sudiptadas...</strong> ইমেইল টেক্সট হিসেবে খুলবে।</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">কোনো তথ্য ভুল হলে লিখে পাঠালে ইমেইল টেক্সট হিসেবে খুলবে।</p>
           <textarea id="wrongInfoText" rows="3" placeholder="কোন নাম বা তথ্য ভুল আছে তা লিখুন..."></textarea>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             <button class="action-btn" id="sendWrongEmailBtn">Email টেক্সট খুলুন</button>
@@ -211,7 +208,6 @@
     </section>
   </main>
 
-  <!-- Verification Modal -->
   <div class="modal-backdrop" id="verifyModal">
     <div class="modal-box">
       <h3 style="font-family:'Tiro Bangla',serif;color:var(--gold);font-size:22px;margin-bottom:8px;">যাচাইকরণ প্রশ্ন</h3>
@@ -231,7 +227,6 @@
     </div>
   </div>
 
-  <!-- Fullscreen Lightbox -->
   <div id="lightbox">
     <img id="lightboxImg" src="" alt="Full View" />
     <div id="lightboxCaption"></div>
@@ -250,12 +245,9 @@
   </footer>
 
   <script>
-    // Optional Live Cloud Sync Hook (JSONBin.io or similar REST endpoint)
-    const CLOUD_SYNC_URL = ""; // Live cross-device sync-এর জন্য এখানে JSONBin/API URL বসালে সবার লিংকে একসাথে আপডেট হবে
-    const ADMIN_EMAIL = "sudipta.das.contact@example.com"; // চাইলে নিজের আসল ইমেইল বসিয়ে নেবেন
+    const ADMIN_EMAIL = "sudipta.das.contact@example.com";
     const REQUIRED_CODE = "2026";
-
-    const TREE_KEY = "dasFamilyTreeV4", PENDING_KEY = "dasFamilyPendingV4", GALLERY_KEY = "dasFamilyGalleryV4", OPINION_KEY = "dasFamilyOpinionsV4";
+    const TREE_KEY = "dasFamilyTreeV5", PENDING_KEY = "dasFamilyPendingV5", GALLERY_KEY = "dasFamilyGalleryV5", OPINION_KEY = "dasFamilyOpinionsV5";
     const QUOTES = [
       "“শিকড় যত গভীর হয়, বংশের ছায়া ততই শীতল ও বিস্তৃত হয়।”",
       "“ইতিহাস কেবল অতীত নয়; প্রতিটি প্রজন্মের ভালোবাসায় তা বেঁচে থাকে।”",
@@ -324,27 +316,6 @@
     document.getElementById("closeLightboxBtn").onclick = () => document.getElementById("lightbox").classList.remove("open");
     addEventListener("keydown", e => { if(e.key==="Escape") document.getElementById("lightbox").classList.remove("open"); });
 
-    async function pushCloud(){
-      if(!CLOUD_SYNC_URL) return;
-      try{
-        await fetch(CLOUD_SYNC_URL, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tree:approvedTree,pending:pendingQueue,gallery:galleryList,opinions}) });
-        document.getElementById("syncStatus").textContent = "লাইভ ক্লাউড সিঙ্ক আপডেটেড";
-      }catch{}
-    }
-    async function pullCloud(){
-      if(!CLOUD_SYNC_URL) return;
-      try{
-        const res = await fetch(CLOUD_SYNC_URL);
-        const data = await res.json();
-        const remote = data.record || data;
-        if(remote?.tree){ approvedTree=remote.tree; selectedPath=[approvedTree]; renderTreeSection(); }
-        if(Array.isArray(remote?.pending)){ pendingQueue=remote.pending; document.getElementById("pendingBadge").textContent=pendingQueue.length; }
-        if(Array.isArray(remote?.gallery)) galleryList=remote.gallery;
-        if(Array.isArray(remote?.opinions)) opinions=remote.opinions;
-      }catch{}
-    }
-    setInterval(pullCloud, 12000);
-
     function saveAll(msgEl){
       try{
         localStorage.setItem(TREE_KEY, JSON.stringify(approvedTree));
@@ -352,7 +323,6 @@
         localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryList));
         localStorage.setItem(OPINION_KEY, JSON.stringify(opinions));
         document.getElementById("pendingBadge").textContent = pendingQueue.length;
-        pushCloud();
         return true;
       }catch{
         if(msgEl){ msgEl.textContent="স্টোরেজ সীমা ছাড়িয়ে গেছে—ছোট ছবি দিন।"; msgEl.classList.add("err"); }
@@ -454,7 +424,6 @@
     document.getElementById("pSpousePhotoInput").onchange=e=>{const f=e.target.files[0];if(!f)return;compressImage(f,b64=>{draftSpousePhoto=b64;document.getElementById("pSpousePreview").innerHTML=`<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`;});};
     document.getElementById("addKidRowBtn").onclick=()=>{draftKidsRows.push({id:"kid-"+Date.now()+"-"+draftKidsRows.length,name:"",photo:null,relation:"সন্তান"});renderKidsEditor();};
 
-    // Verification Modal Flow
     document.getElementById("openVerifyBtn").onclick=()=>{
       verifiedParentAnswer=""; document.getElementById("parentAnswerInput").value="";
       document.getElementById("codeRevealBox").style.display="none"; document.getElementById("verifyMsg").textContent="";
@@ -486,7 +455,6 @@
       }
     };
 
-    // Approve List (User can self-approve using code 2026)
     function renderApprovals(){
       const list=document.getElementById("pendingList");
       if(!pendingQueue.length){list.innerHTML=`<div class="panel" style="color:var(--muted);">কোনো পেন্ডিং এন্ট্রি নেই।</div>`;return;}
@@ -519,7 +487,6 @@
       document.getElementById("greetingBox").innerHTML=`<div class="quote-card"><h3>ধন্যবাদ, ${item.fullName}!</h3><p style="font-size:13.5px;margin-top:4px;">আপনার শেয়ার করা তথ্য বংশানুক্রম ট্রি-তে যুক্ত হয়েছে।</p><blockquote style="margin:10px 0;">${quote}</blockquote><button class="action-btn" onclick="navigator.clipboard?.writeText('ধন্যবাদ ${item.fullName}! ${quote}')">বার্তা কপি করুন</button></div>`;
     };
 
-    // Arrow Tree
     function buildArrowNode(n,isRoot=false,expandAll=false){
       const wrap=document.createElement("div"); wrap.className="tree-node"+(isRoot?" root-node":"");
       const chip=document.createElement("div"); chip.className="tree-chip";
@@ -533,7 +500,6 @@
     document.getElementById("expandArrowBtn").onclick=()=>renderArrowTree(true);
     document.getElementById("collapseArrowBtn").onclick=()=>renderArrowTree(false);
 
-    // Details with View
     function flattenNodes(n,out=[]){out.push(n);(n.children||[]).forEach(c=>flattenNodes(c,out));return out;}
     function renderDetails(){
       const q=document.getElementById("detailsSearch").value.trim().toLowerCase();
@@ -556,7 +522,6 @@
     }
     document.getElementById("detailsSearch").oninput=renderDetails;
 
-    // Album / Gallery with Fullscreen View
     function renderGallery(){
       const g=document.getElementById("galleryGrid");
       g.innerHTML=galleryList.length?galleryList.map((x,i)=>`
@@ -575,7 +540,6 @@
       compressImage(f,src=>{galleryList.unshift({src,caption:cap});saveAll();renderGallery();});
     };
 
-    // Opinions & Direct Email Text
     function renderOpinions(){
       const list=document.getElementById("opinionList");
       list.innerHTML=opinions.length?opinions.map(o=>`<div class="opinion-card"><strong style="color:var(--gold);">${o.author||"সদস্য"}</strong><p style="margin-top:6px;font-size:13.5px;">${o.text}</p></div>`).join("")
@@ -594,7 +558,7 @@
     };
     document.getElementById("copyWrongEmailBtn").onclick=()=>navigator.clipboard?.writeText(buildWrongText());
 
-    saveAll(); renderTreeSection(); pullCloud();
+    saveAll(); renderTreeSection();
   </script>
 </body>
 </html>
