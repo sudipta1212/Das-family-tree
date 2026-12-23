@@ -9,15 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #080e1d;
-      --panel: #0f1a33;
-      --panel-2: #152445;
-      --gold: #f5c869;
-      --gold-soft: rgba(245, 200, 105, 0.24);
+      --bg: #050a16;
+      --panel: rgba(14, 25, 51, 0.82);
+      --panel-2: rgba(24, 41, 82, 0.9);
+      --gold: #f6c968;
+      --gold-2: #d6982b;
+      --gold-soft: rgba(246, 201, 104, 0.28);
       --text: #f8fafc;
-      --muted: #9fb0cf;
-      --card: #f9f4e8;
-      --ink: #121b2e;
+      --muted: #a6b7d6;
+      --card: linear-gradient(155deg, #fffdf8 0%, #f6ecda 100%);
+      --ink: #111b2e;
       --rose: #fb7185;
       --amber: #f59e0b;
       --ok: #10b981;
@@ -26,68 +27,99 @@
     body {
       font-family: 'Hind Siliguri', sans-serif;
       background:
-        radial-gradient(circle at 12% 12%, rgba(59, 130, 246, 0.22), transparent 40%),
-        radial-gradient(circle at 88% 85%, rgba(245, 200, 105, 0.14), transparent 42%),
-        var(--bg);
+        radial-gradient(ellipse 75% 55% at 12% 10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 85%, rgba(246, 201, 104, 0.16), transparent 60%),
+        linear-gradient(160deg, #050a16 0%, #0b1630 55%, #040812 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+    }
+    #particles {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
+      position: sticky; top: 0; z-index: 25;
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      padding: 14px 20px;
-      background: rgba(9, 16, 34, 0.88);
-      backdrop-filter: blur(14px);
+      padding: 13px 20px;
+      background: rgba(7, 14, 30, 0.84);
+      backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--gold-soft);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.4);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .om {
-      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-      background: linear-gradient(135deg, #ffe49e, #c98c22); color: #191105; font-size: 22px; font-weight: 700;
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #ffe9a8, var(--gold-2)); color: #191105;
+      font-size: 23px; font-weight: 700;
+      box-shadow: 0 0 24px rgba(246, 201, 104, 0.45);
+      animation: omPulse 3.2s ease-in-out infinite;
     }
-    .brand h1 { font-family: 'Tiro Bangla', serif; font-size: 21px; color: var(--gold); line-height: 1.1; }
+    @keyframes omPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(246, 201, 104, 0.35); }
+      50% { transform: scale(1.06); box-shadow: 0 0 32px rgba(246, 201, 104, 0.68); }
+    }
+    .brand h1 {
+      font-family: 'Tiro Bangla', serif; font-size: 22px;
+      background: linear-gradient(90deg, #fff5d6, var(--gold), #fde68a);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1;
+    }
     .brand p { font-size: 12px; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input[type="search"] {
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-soft);
-      background: #070d1b; color: #fff; width: 220px; outline: none; font-family: inherit;
+      padding: 8px 15px; border-radius: 999px; border: 1px solid var(--gold-soft);
+      background: rgba(5, 10, 22, 0.8); color: #fff; width: 220px; outline: none; font-family: inherit;
+      transition: 0.25s ease;
     }
+    input[type="search"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(246, 201, 104, 0.2); width: 248px; }
     button, label.btn {
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-soft);
-      background: rgba(245, 200, 105, 0.13); color: var(--gold); font-family: inherit;
-      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      background: rgba(246, 201, 104, 0.14); color: var(--gold); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.22s cubic-bezier(0.2,0.8,0.2,1);
     }
-    button:hover, label.btn:hover { background: var(--gold); color: #091022; }
+    button:hover, label.btn:hover {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #091022; transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(246, 201, 104, 0.28);
+    }
 
     .path-bar {
+      position: relative; z-index: 10;
       padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      background: rgba(15, 26, 51, 0.65); border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 13px;
+      background: rgba(12, 22, 46, 0.72); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 13px;
     }
     .crumb {
-      padding: 4px 10px; border-radius: 999px; background: var(--panel-2);
-      color: var(--gold); cursor: pointer; border: 1px solid transparent;
+      padding: 4px 11px; border-radius: 999px; background: var(--panel-2);
+      color: var(--gold); cursor: pointer; border: 1px solid rgba(246,201,104,0.2);
+      transition: 0.2s ease;
     }
-    .crumb:hover { border-color: var(--gold); }
+    .crumb:hover { border-color: var(--gold); transform: translateY(-1px); }
 
     .workspace {
-      flex: 1; display: grid; grid-template-columns: 1fr 390px; min-height: calc(100vh - 116px);
+      position: relative; z-index: 10;
+      flex: 1; display: grid; grid-template-columns: 1fr 400px; min-height: calc(100vh - 116px);
     }
     @media (max-width: 980px) {
       .workspace { grid-template-columns: 1fr; }
       .profile-panel { border-left: none !important; border-top: 1px solid var(--gold-soft); }
     }
 
-    /* Drill-Down Columns */
     .columns {
-      display: flex; gap: 14px; padding: 18px 20px; overflow-x: auto; align-items: flex-start;
+      display: flex; gap: 16px; padding: 20px; overflow-x: auto; align-items: flex-start;
+      scroll-behavior: smooth;
     }
     .col {
-      min-width: 270px; max-width: 290px; flex-shrink: 0;
-      background: var(--panel); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px; padding: 14px; box-shadow: 0 14px 35px rgba(0,0,0,0.35);
+      min-width: 278px; max-width: 296px; flex-shrink: 0;
+      background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid rgba(246, 201, 104, 0.2);
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08);
+      animation: colSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes colSlideIn {
+      from { opacity: 0; transform: translateX(26px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
     .col-title {
       font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.4px;
@@ -95,57 +127,79 @@
     }
     .member-item {
       display: flex; align-items: center; gap: 10px;
-      padding: 10px; border-radius: 14px; margin-bottom: 8px;
+      padding: 10px 11px; border-radius: 15px; margin-bottom: 9px;
       background: var(--card); color: var(--ink); cursor: pointer;
-      border: 2px solid transparent; transition: 0.18s;
+      border: 2px solid transparent; position: relative; overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.22s ease, border-color 0.22s ease;
+      animation: itemPop 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .member-item:hover { transform: translateX(2px); border-color: #e3b859; }
-    .member-item.active { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.22); background: #fff9eb; }
+    @keyframes itemPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .member-item::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.55) 50%, transparent 80%);
+      transform: translateX(-120%); transition: transform 0.55s ease; pointer-events: none;
+    }
+    .member-item:hover::after { transform: translateX(120%); }
+    .member-item:hover { transform: translateX(4px) translateY(-1px); border-color: #e3b859; box-shadow: 0 10px 22px rgba(0,0,0,0.3); }
+    .member-item.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(246, 201, 104, 0.32), 0 12px 26px rgba(0,0,0,0.35);
+      background: linear-gradient(155deg, #fffcf2 0%, #ffe9b3 100%);
+    }
     .member-item.female { border-left: 5px solid var(--rose); }
     .member-item.unnamed { border-left: 5px solid var(--amber); }
 
     .avatar {
-      width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+      width: 46px; height: 46px; border-radius: 13px; object-fit: cover; flex-shrink: 0;
       background: #e2e8f0; display: grid; place-items: center; font-weight: 700; color: #334155;
       border: 1.5px solid #d4a441;
     }
     .item-meta { flex: 1; min-width: 0; }
-    .item-name { font-family: 'Tiro Bangla', serif; font-size: 16px; font-weight: 700; line-height: 1.15; }
+    .item-name { font-family: 'Tiro Bangla', serif; font-size: 16.5px; font-weight: 700; line-height: 1.15; }
     .item-sub { font-size: 11.5px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .arrow { font-size: 16px; color: #64748b; font-weight: 700; }
+    .arrow { font-size: 18px; color: #64748b; font-weight: 700; transition: transform 0.2s ease; }
+    .member-item:hover .arrow { transform: translateX(3px); color: #0f172a; }
 
-    /* Profile Editor Panel */
     .profile-panel {
-      background: var(--panel); border-left: 1px solid var(--gold-soft);
-      padding: 20px; overflow-y: auto;
+      background: var(--panel); backdrop-filter: blur(18px);
+      border-left: 1px solid var(--gold-soft);
+      padding: 22px; overflow-y: auto;
+      animation: panelFade 0.35s ease;
     }
-    .profile-top { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+    @keyframes panelFade { from { opacity: 0.5; } to { opacity: 1; } }
+    .profile-top { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
     .profile-photo {
-      width: 82px; height: 82px; border-radius: 18px; object-fit: cover;
+      width: 84px; height: 84px; border-radius: 20px; object-fit: cover;
       border: 2px solid var(--gold); background: var(--panel-2);
-      display: grid; place-items: center; font-size: 28px; color: var(--gold); flex-shrink: 0;
+      display: grid; place-items: center; font-size: 30px; color: var(--gold); flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(246, 201, 104, 0.25);
     }
-    .profile-top h2 { font-family: 'Tiro Bangla', serif; font-size: 24px; color: #fff; }
+    .profile-top h2 { font-family: 'Tiro Bangla', serif; font-size: 25px; color: #fff; }
     .profile-top p { font-size: 12.5px; color: var(--muted); }
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
     .field input, .field textarea {
-      width: 100%; padding: 9px 12px; border-radius: 11px;
-      border: 1px solid rgba(255,255,255,0.14); background: #081022;
-      color: #fff; font-family: inherit; font-size: 13.5px; outline: none;
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(6, 12, 26, 0.82);
+      color: #fff; font-family: inherit; font-size: 13.5px; outline: none; transition: 0.2s;
     }
-    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field input:focus, .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(246,201,104,0.15); }
     .field textarea { min-height: 64px; resize: vertical; }
 
     .save-row { display: flex; gap: 8px; margin-top: 14px; }
-    .save-btn { flex: 1; background: linear-gradient(135deg, #f5c869, #cf9123); color: #091022; border: none; }
+    .save-btn { flex: 1; background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #091022; border: none; padding: 10px; }
     .status-msg { margin-top: 10px; font-size: 12.5px; color: var(--ok); min-height: 18px; }
     .credit { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
     .credit span { color: var(--gold); font-weight: 700; }
   </style>
 </head>
 <body>
+  <canvas id="particles"></canvas>
+
   <header>
     <div class="brand">
       <div class="om">ॐ</div>
@@ -168,7 +222,7 @@
     <div class="columns" id="columns"></div>
     <aside class="profile-panel" id="profilePanel">
       <div class="profile-top">
-        <div class="profile-photo" id="pAvatarPreview">ॐ</div>
+        <div id="pAvatarSlot"></div>
         <div>
           <h2 id="pHeading">সদস্য নির্বাচন করুন</h2>
           <p id="pGenText">প্রজন্ম ও বংশধারা</p>
@@ -213,12 +267,33 @@
   </div>
 
   <script>
+    // Floating Golden Particles
+    const pCanvas = document.getElementById("particles");
+    const pCtx = pCanvas.getContext("2d");
+    let pw = pCanvas.width = innerWidth, ph = pCanvas.height = innerHeight;
+    const dots = Array.from({ length: 48 }, () => ({
+      x: Math.random() * pw, y: Math.random() * ph,
+      r: Math.random() * 2 + 0.6, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+      a: Math.random() * 0.5 + 0.15
+    }));
+    function loopParticles() {
+      pCtx.clearRect(0, 0, pw, ph);
+      for (const d of dots) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0) d.x = pw; if (d.x > pw) d.x = 0;
+        if (d.y < 0) d.y = ph; if (d.y > ph) d.y = 0;
+        pCtx.beginPath(); pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(246, 201, 104, ${d.a})`; pCtx.fill();
+      }
+      requestAnimationFrame(loopParticles);
+    }
+    loopParticles();
+    addEventListener("resize", () => { pw = pCanvas.width = innerWidth; ph = pCanvas.height = innerHeight; });
+
     const STORAGE_KEY = "dasFamilyPortalV1";
 
     const DEFAULT_TREE = {
-      id: "root",
-      name: "শ্রী রাম সেবক",
-      relation: "আদি পুরুষ",
+      id: "root", name: "শ্রী রাম সেবক", relation: "আদি পুরুষ",
       children: [
         {
           id: "n-brajaram", name: "ব্রজরাম", relation: "ছেলে",
@@ -392,8 +467,7 @@
 
     function avatarHtml(node, sizeClass = "avatar") {
       if (node.photo) return `<img class="${sizeClass}" src="${node.photo}" alt="${node.name}" />`;
-      const initial = (node.name || "ॐ").trim()[0];
-      return `<div class="${sizeClass}">${initial}</div>`;
+      return `<div class="${sizeClass}">${(node.name || "ॐ").trim()[0]}</div>`;
     }
 
     function renderPathBar() {
@@ -402,10 +476,7 @@
         `<span class="crumb" data-idx="${idx}">${n.fullName || n.name}</span>`
       ).join(" › ");
       bar.querySelectorAll(".crumb").forEach(el => {
-        el.onclick = () => {
-          selectedPath = selectedPath.slice(0, Number(el.dataset.idx) + 1);
-          renderAll();
-        };
+        el.onclick = () => { selectedPath = selectedPath.slice(0, Number(el.dataset.idx) + 1); renderAll(); };
       });
     }
 
@@ -414,13 +485,6 @@
       wrap.innerHTML = "";
       const q = filterQuery.trim().toLowerCase();
 
-      const levels = [treeData];
-      for (let i = 0; i < selectedPath.length; i++) {
-        const kids = selectedPath[i].children || [];
-        if (kids.length) levels.push(kids);
-      }
-
-      // Root column + child columns
       const colLists = [
         { gen: 1, items: [treeData] },
         ...selectedPath.slice(0, -1).map((n, i) => ({ gen: i + 2, items: n.children || [] }))
@@ -431,18 +495,18 @@
       }
 
       colLists.forEach((col, colIdx) => {
-        const items = q
-          ? col.items.filter(m => (m.fullName || m.name).toLowerCase().includes(q))
-          : col.items;
+        const items = q ? col.items.filter(m => (m.fullName || m.name).toLowerCase().includes(q)) : col.items;
         const colEl = document.createElement("div");
         colEl.className = "col";
+        colEl.style.animationDelay = `${colIdx * 0.06}s`;
         colEl.innerHTML = `<div class="col-title"><span>প্রজন্ম ${col.gen}</span><span>${items.length} জন</span></div>`;
 
-        items.forEach(node => {
+        items.forEach((node, idx) => {
           const isSelected = selectedPath[colIdx]?.id === node.id;
           const isFemale = (node.relation || "").includes("মেয়ে");
           const itemEl = document.createElement("div");
           itemEl.className = `member-item ${isSelected ? "active" : ""} ${isFemale ? "female" : ""} ${node.unnamed ? "unnamed" : ""}`;
+          itemEl.style.animationDelay = `${Math.min(idx * 0.03, 0.25)}s`;
           itemEl.innerHTML = `
             ${avatarHtml(node)}
             <div class="item-meta">
@@ -456,6 +520,7 @@
             selectedPath.push(node);
             pendingPhotoBase64 = node.photo || null;
             renderAll(document.getElementById("searchInput").value);
+            requestAnimationFrame(() => wrap.scrollTo({ left: wrap.scrollWidth, behavior: "smooth" }));
           };
           colEl.appendChild(itemEl);
         });
@@ -466,12 +531,7 @@
     function renderProfile() {
       const node = selectedPath[selectedPath.length - 1];
       if (!node) return;
-      const preview = document.getElementById("pAvatarPreview");
-      if (node.photo) {
-        preview.outerHTML = `<img class="profile-photo" id="pAvatarPreview" src="${node.photo}" alt="${node.name}" />`;
-      } else {
-        preview.outerHTML = `<div class="profile-photo" id="pAvatarPreview">${(node.name || "ॐ")[0]}</div>`;
-      }
+      document.getElementById("pAvatarSlot").innerHTML = avatarHtml(node, "profile-photo");
       document.getElementById("pHeading").textContent = node.fullName || node.name;
       document.getElementById("pGenText").textContent = `প্রজন্ম ${selectedPath.length} • ${node.relation || "সদস্য"}`;
       document.getElementById("pFullName").value = node.fullName || node.name;
@@ -484,34 +544,29 @@
       pendingPhotoBase64 = node.photo || null;
     }
 
-    function renderAll(q = "") {
-      renderPathBar();
-      renderColumns(q);
-      renderProfile();
-    }
+    function renderAll(q = "") { renderPathBar(); renderColumns(q); renderProfile(); }
 
     document.getElementById("pPhotoInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { pendingPhotoBase64 = reader.result; };
+      reader.onload = () => {
+        pendingPhotoBase64 = reader.result;
+        document.getElementById("pAvatarSlot").innerHTML = `<img class="profile-photo" src="${pendingPhotoBase64}" alt="preview" />`;
+      };
       reader.readAsDataURL(file);
     });
 
     document.getElementById("saveProfileBtn").onclick = () => {
-      const node = selectedPath[selectedPath.length - 1];
-      if (!node) return;
+      const node = selectedPath[selectedPath.length - 1]; if (!node) return;
       const fullName = document.getElementById("pFullName").value.trim() || node.name;
-      node.fullName = fullName;
-      node.name = fullName;
+      node.fullName = fullName; node.name = fullName;
       node.occupation = document.getElementById("pOccupation").value.trim();
       node.spouse = document.getElementById("pSpouse").value.trim();
       node.phone = document.getElementById("pPhone").value.trim();
       node.address = document.getElementById("pAddress").value.trim();
       if (pendingPhotoBase64) node.photo = pendingPhotoBase64;
 
-      const typedKids = document.getElementById("pChildren").value
-        .split(",").map(s => s.trim()).filter(Boolean);
+      const typedKids = document.getElementById("pChildren").value.split(",").map(s => s.trim()).filter(Boolean);
       const existing = node.children || [];
       node.children = typedKids.map((kidName, i) => {
         const match = existing[i];
@@ -526,32 +581,18 @@
       setTimeout(() => (msg.textContent = ""), 2500);
     };
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      renderColumns(e.target.value);
-    });
-
+    document.getElementById("searchInput").addEventListener("input", (e) => renderColumns(e.target.value));
     document.getElementById("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "das-family-portal-backup.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "das-family-portal-backup.json"; a.click();
     };
-
     document.getElementById("importInput").addEventListener("change", async (e) => {
       const file = e.target.files[0]; if (!file) return;
-      treeData = JSON.parse(await file.text());
-      selectedPath = [treeData];
-      persist();
-      renderAll();
+      treeData = JSON.parse(await file.text()); selectedPath = [treeData]; persist(); renderAll();
     });
-
     document.getElementById("resetDataBtn").onclick = () => {
       if (!confirm("সব সেভ করা ছবি ও তথ্য মুছে মূল ছকে ফিরবেন?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      treeData = structuredClone(DEFAULT_TREE);
-      selectedPath = [treeData];
-      renderAll();
+      localStorage.removeItem(STORAGE_KEY); treeData = structuredClone(DEFAULT_TREE); selectedPath = [treeData]; renderAll();
     };
 
     renderAll();
