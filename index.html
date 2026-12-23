@@ -1,1 +1,406 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বংশানুক্রম ছক | Das Family Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg-1: #140f0c;
+      --bg-2: #261b14;
+      --gold: #e6be6a;
+      --gold-soft: rgba(230, 190, 106, 0.22);
+      --card: #fdf8ee;
+      --ink: #241811;
+      --muted: #6f5a4a;
+      --accent: #a63a2b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #3a271b 0%, var(--bg-1) 65%);
+      color: var(--card);
+      overflow: hidden;
+      height: 100vh;
+    }
+    header {
+      position: fixed;
+      top: 14px; left: 14px; right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(20, 15, 12, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .om {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #f3d286, #b88228);
+      color: #241409; font-weight: 700; font-size: 22px;
+      box-shadow: 0 0 20px rgba(230, 190, 106, 0.4);
+    }
+    .brand h1 {
+      font-family: 'Tiro Bangla', serif;
+      font-size: 20px; color: var(--gold); line-height: 1.1;
+    }
+    .brand p { font-size: 12px; color: #d8c7ad; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    input[type="search"] {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      outline: none;
+      width: 210px;
+      font-family: inherit;
+    }
+    input[type="search"]::placeholder { color: #cbbba3; }
+    button {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(230, 190, 106, 0.14);
+      color: var(--gold);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: var(--gold);
+      color: #1c120b;
+      transform: translateY(-1px);
+    }
+    #canvas { width: 100vw; height: 100vh; }
+    .link {
+      fill: none;
+      stroke: rgba(230, 190, 106, 0.45);
+      stroke-width: 2px;
+      transition: stroke 0.25s ease;
+    }
+    .node-rect {
+      fill: var(--card);
+      stroke: var(--gold);
+      stroke-width: 2px;
+      rx: 12;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .node-rect.has-children { stroke: #d49b35; stroke-width: 2.5px; }
+    .node-rect.match { fill: #ffe599; stroke: var(--accent); stroke-width: 3px; }
+    .node-title {
+      fill: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .badge {
+      fill: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.65);
+      display: none; place-items: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(440px, 100%);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 24px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 24px; margin-bottom: 6px; }
+    .modal p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .modal .close-btn {
+      background: var(--ink); color: var(--gold); border: none; padding: 9px 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="om">ॐ</div>
+      <div>
+        <h1>বংশানুক্রম ছক</h1>
+        <p>ক্লিক করে শাখা খুলুন/বন্ধ করুন • ড্র্যাগ ও জুম করুন</p>
+      </div>
+    </div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: নগেন্দ্র)..." />
+      <button id="expandAllBtn">সব খুলুন</button>
+      <button id="resetViewBtn">রিসেট ভিউ</button>
+    </div>
+  </header>
 
+  <svg id="canvas"></svg>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="mName"></h2>
+      <p id="mMeta"></p>
+      <button class="close-btn" id="closeModal">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <script>
+    const familyData = {
+      name: "শ্রী রাম সেবক",
+      note: "আদি পুরুষ (বংশানুক্রম ছক)",
+      children: [
+        {
+          name: "ব্রজরাম",
+          children: [
+            {
+              name: "রাম মোহন",
+              children: [
+                {
+                  name: "ধনীরাম",
+                  children: [
+                    {
+                      name: "নবীন চন্দ্র",
+                      children: [
+                        {
+                          name: "ধীরেন্দ্র",
+                          children: [{ name: "খোকন ও সাত মেয়ে" }]
+                        },
+                        { name: "হিরেন্দ্র" },
+                        { name: "মনিন্দ্র" }
+                      ]
+                    },
+                    {
+                      name: "অনঙ্গ",
+                      children: [{ name: "১ মেয়ে" }]
+                    },
+                    {
+                      name: "সারদাচরণ",
+                      children: [{ name: "শচীন্দ্র" }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              name: "রামসুন্দর",
+              children: [
+                {
+                  name: "ঈশান চন্দ্র",
+                  children: [
+                    {
+                      name: "শরৎ চন্দ্র",
+                      children: [
+                        { name: "উপেন্দ্র", children: [{ name: "বাবুল ও ৫ মেয়ে" }] },
+                        { name: "সুরেন্দ্র", children: [{ name: "নীরোদ", children: [{ name: "অপু", children: [{ name: "সুদীপ্ত" }] }] }] }
+                      ]
+                    },
+                    {
+                      name: "অবর্ণাচরণ",
+                      children: [
+                        {
+                          name: "রেবতী",
+                          children: [
+                            { name: "রাখাল", children: [{ name: "তপু", children: [{ name: "অমৃতা" }] }] },
+                            { name: "দয়াল", children: [{ name: "কিশোর", children: [{ name: "প্রদীপ্ত" }] }] },
+                            { name: "নেপাল", children: [{ name: "বিনোদ", children: [{ name: "উদ্ভাসিতা, অর্ঘ্যয়িতা" }] }] },
+                            { name: "গোপাল", children: [{ name: "মিতা, রিতা, রুমা", children: [{ name: "দুই ছেলে" }] }] }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      name: "সূর্য",
+                      children: [
+                        { name: "মন্টু" },
+                        { name: "স্বর্ণ", children: [{ name: "শিপ্রা, গৌরী", children: [{ name: "নিশান, নিশি" }] }] }
+                      ]
+                    },
+                    {
+                      name: "নগেন্দ্র",
+                      children: [
+                        { name: "ভজন", children: [{ name: "দেবাশীষ, শুভাশীষ ও ৫ মেয়ে" }] },
+                        { name: "পূজন", children: [{ name: "হ্যাপী" }] },
+                        { name: "সুকুমার", children: [{ name: "সুকান্ত, সুমন ও ২ মেয়ে" }] },
+                        { name: "বাসুদেব", children: [{ name: "সূচনা, ইতি, বীথি" }] }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: "অযোধ্যারাম",
+          note: "পার্শ্ব শাখা"
+        }
+      ]
+    };
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const svg = d3.select("#canvas").attr("viewBox", [0, 0, width, height]);
+    const g = svg.append("g");
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.25, 2.5])
+      .on("zoom", (event) => g.attr("transform", event.transform));
+
+    svg.call(zoom);
+
+    const treeLayout = d3.tree().nodeSize([170, 125]);
+    const root = d3.hierarchy(familyData);
+    root.x0 = 0;
+    root.y0 = 0;
+
+    // শুরুতে ৩য় স্তর পর্যন্ত খোলা রাখা
+    root.descendants().forEach(d => {
+      if (d.depth >= 3 && d.children) {
+        d._children = d.children;
+        d.children = null;
+      }
+    });
+
+    const initialTransform = d3.zoomIdentity.translate(width / 2, 140).scale(0.82);
+    svg.call(zoom.transform, initialTransform);
+
+    function update(source, query = "") {
+      const duration = 550;
+      const nodes = root.descendants().reverse();
+      const links = root.links();
+
+      treeLayout(root);
+
+      const link = g.selectAll("path.link")
+        .data(links, d => d.target.id || (d.target.id = Math.random()));
+
+      const linkEnter = link.enter().append("path")
+        .attr("class", "link")
+        .attr("d", () => {
+          const o = { x: source.x0, y: source.y0 };
+          return diagonal(o, o);
+        });
+
+      link.merge(linkEnter).transition().duration(duration)
+        .attr("d", d => diagonal(d.source, d.target));
+
+      link.exit().transition().duration(duration)
+        .attr("d", () => {
+          const o = { x: source.x, y: source.y };
+          return diagonal(o, o);
+        }).remove();
+
+      const node = g.selectAll("g.node")
+        .data(nodes, d => d.id || (d.id = Math.random()));
+
+      const nodeEnter = node.enter().append("g")
+        .attr("class", "node")
+        .attr("transform", `translate(${source.x0},${source.y0})`)
+        .on("click", (event, d) => {
+          if (d.children || d._children) {
+            d.children = d.children ? null : d._children;
+            update(d, document.getElementById("searchInput").value.trim());
+          } else {
+            openModal(d);
+          }
+        })
+        .on("dblclick", (event, d) => {
+          event.stopPropagation();
+          openModal(d);
+        });
+
+      nodeEnter.append("rect")
+        .attr("class", d => "node-rect" + ((d.children || d._children) ? " has-children" : ""))
+        .attr("x", -72)
+        .attr("y", -22)
+        .attr("width", 144)
+        .attr("height", 44);
+
+      nodeEnter.append("text")
+        .attr("class", "node-title")
+        .attr("text-anchor", "middle")
+        .attr("dy", "0.35em")
+        .text(d => d.data.name.length > 16 ? d.data.name.slice(0, 16) + "…" : d.data.name);
+
+      const nodeUpdate = node.merge(nodeEnter);
+
+      nodeUpdate.transition().duration(duration)
+        .attr("transform", d => `translate(${d.x},${d.y})`);
+
+      nodeUpdate.select("rect")
+        .classed("match", d => query && d.data.name.toLowerCase().includes(query.toLowerCase()));
+
+      node.exit().transition().duration(duration)
+        .attr("transform", `translate(${source.x},${source.y})`)
+        .remove();
+
+      root.eachBefore(d => { d.x0 = d.x; d.y0 = d.y; });
+    }
+
+    function diagonal(s, d) {
+      return `M ${s.x} ${s.y + 22}
+              C ${s.x} ${(s.y + d.y) / 2},
+                ${d.x} ${(s.y + d.y) / 2},
+                ${d.x} ${d.y - 22}`;
+    }
+
+    function openModal(d) {
+      document.getElementById("mName").textContent = d.data.name;
+      const ancestors = d.ancestors().reverse().map(a => a.data.name).join(" → ");
+      document.getElementById("mMeta").textContent = `প্রজন্ম: ${d.depth + 1} | বংশধারা: ${ancestors}`;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    document.getElementById("closeModal").onclick = () =>
+      document.getElementById("modalBackdrop").classList.remove("open");
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim();
+      if (q) {
+        root.descendants().forEach(d => {
+          if (d._children) { d.children = d._children; d._children = null; }
+        });
+      }
+      update(root, q);
+    });
+
+    document.getElementById("expandAllBtn").onclick = () => {
+      root.descendants().forEach(d => {
+        if (d._children) { d.children = d._children; d._children = null; }
+      });
+      update(root, document.getElementById("searchInput").value.trim());
+    };
+
+    document.getElementById("resetViewBtn").onclick = () =>
+      svg.transition().duration(600).call(zoom.transform, initialTransform);
+
+    update(root);
+  </script>
+</body>
+</html>
