@@ -13,9 +13,8 @@
       --bg-1: #070d1d;
       --bg-2: #0f1c3a;
       --gold: #f6c967;
-      --gold-deep: #c98f24;
       --gold-soft: rgba(246, 201, 103, 0.25);
-      --glass: rgba(11, 22, 48, 0.78);
+      --glass: rgba(11, 22, 48, 0.8);
       --card-bg: linear-gradient(155deg, #fffdf8 0%, #f7efe0 100%);
       --ink: #172033;
       --muted: #64748b;
@@ -38,7 +37,6 @@
       position: relative;
     }
 
-    /* Subtle architectural dot grid */
     body::before {
       content: "";
       position: fixed;
@@ -62,7 +60,6 @@
       border-radius: 18px;
       background: var(--glass);
       backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--gold-soft);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
@@ -95,7 +92,7 @@
       background: rgba(5, 10, 24, 0.65);
       color: #fff;
       outline: none;
-      width: 215px;
+      width: 225px;
       font-family: inherit;
       font-size: 13.5px;
       transition: 0.25s ease;
@@ -134,15 +131,12 @@
     }
     #canvas:active { cursor: grabbing; }
 
-    /* Smooth Connecting Branches */
     .link {
       fill: none;
       stroke: rgba(246, 201, 103, 0.55);
       stroke-width: 2.5px;
-      transition: stroke 0.3s ease;
     }
 
-    /* Premium HTML-in-SVG Cards via foreignObject */
     .card-wrap {
       width: 100%;
       height: 100%;
@@ -160,7 +154,7 @@
       border-radius: 16px;
       border: 2px solid #e2b85b;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 #fff;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -168,12 +162,12 @@
       text-align: center;
       position: relative;
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
       user-select: none;
     }
 
     .member-card:hover {
-      transform: translateY(-4px) scale(1.03);
+      transform: translateY(-3px) scale(1.02);
       border-color: #ffd97a;
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 22px rgba(246, 201, 103, 0.45);
     }
@@ -181,7 +175,6 @@
     .member-card.is-root {
       background: linear-gradient(145deg, #fff6db 0%, #f4c863 100%);
       border: 2.5px solid #fff2c6;
-      box-shadow: 0 16px 38px rgba(246, 201, 103, 0.32);
     }
 
     .member-card.is-match {
@@ -193,35 +186,26 @@
     .gen-pill {
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.4px;
       padding: 2px 8px;
       border-radius: 999px;
       background: rgba(23, 32, 51, 0.08);
       color: #475569;
-      margin-bottom: 4px;
-    }
-
-    .member-card.is-root .gen-pill {
-      background: rgba(28, 18, 5, 0.14);
-      color: #3d2808;
+      margin-bottom: 3px;
     }
 
     .member-name {
       font-family: 'Tiro Bangla', serif;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       color: var(--ink);
     }
 
     .member-meta {
-      margin-top: 4px;
-      font-size: 11px;
+      margin-top: 3px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .toggle-badge {
@@ -240,10 +224,8 @@
       font-size: 14px;
       font-weight: 700;
       line-height: 1;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
 
-    /* Bottom Zoom Toolbar */
     .zoom-bar {
       position: fixed;
       bottom: 18px;
@@ -257,13 +239,8 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--gold-soft);
     }
-    .zoom-bar button {
-      width: 34px; height: 34px; padding: 0;
-      display: grid; place-items: center;
-      font-size: 16px;
-    }
+    .zoom-bar button { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; font-size: 16px; }
 
-    /* Credit */
     .credit {
       position: fixed;
       bottom: 18px; right: 18px;
@@ -278,7 +255,6 @@
     }
     .credit span { color: var(--gold); font-weight: 700; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60;
       background: rgba(4, 8, 18, 0.74);
@@ -287,17 +263,12 @@
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       background: linear-gradient(160deg, #12224a, #091229);
       border: 1.5px solid var(--gold);
       border-radius: 22px;
       padding: 26px;
       box-shadow: 0 28px 70px rgba(0,0,0,0.65);
-      animation: pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes pop {
-      from { opacity: 0; transform: scale(0.9) translateY(14px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal .tag {
       display: inline-block;
@@ -308,7 +279,7 @@
       font-size: 12px; font-weight: 600;
       margin-bottom: 10px;
     }
-    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 28px; color: #fff; margin-bottom: 10px; }
+    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 27px; color: #fff; margin-bottom: 10px; }
     .modal .lineage {
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.1);
@@ -360,77 +331,220 @@
   <script>
     const familyData = {
       name: "শ্রী রাম সেবক",
-      note: "আদি পুরুষ",
+      relation: "আদি পুরুষ",
       children: [
         {
           name: "ব্রজরাম",
+          relation: "ছেলে",
           children: [
             {
               name: "রাম মোহন",
+              relation: "ছেলে",
               children: [
                 {
                   name: "ধনীরাম",
+                  relation: "ছেলে",
                   children: [
                     {
                       name: "নবীন চন্দ্র",
+                      relation: "ছেলে",
                       children: [
-                        { name: "ধীরেন্দ্র", children: [{ name: "খোকন ও সাত মেয়ে" }] },
-                        { name: "হিরেন্দ্র" },
-                        { name: "মনিন্দ্র" }
+                        {
+                          name: "ধীরেন্দ্র",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "খোকন", relation: "ছেলে" },
+                            { name: "১ম মেয়ে", relation: "মেয়ে" },
+                            { name: "২য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৩য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৪র্থ মেয়ে", relation: "মেয়ে" },
+                            { name: "৫ম মেয়ে", relation: "মেয়ে" },
+                            { name: "৬ষ্ঠ মেয়ে", relation: "মেয়ে" },
+                            { name: "৭ম মেয়ে", relation: "মেয়ে" }
+                          ]
+                        },
+                        { name: "হিরেন্দ্র", relation: "ছেলে" },
+                        { name: "মনীন্দ্র", relation: "ছেলে" }
                       ]
                     },
-                    { name: "অনঙ্গ", children: [{ name: "১ মেয়ে" }] },
-                    { name: "সারদাচরণ", children: [{ name: "শচীন্দ্র" }] }
+                    {
+                      name: "অনন্ত",
+                      relation: "ছেলে",
+                      children: [
+                        { name: "১ মেয়ে", relation: "মেয়ে • নাম উল্লেখ নেই" }
+                      ]
+                    },
+                    {
+                      name: "সারদাচরণ",
+                      relation: "ছেলে",
+                      children: [
+                        { name: "শচীন্দ্র", relation: "ছেলে" }
+                      ]
+                    }
                   ]
                 }
               ]
             },
             {
               name: "রামসুন্দর",
+              relation: "ছেলে",
               children: [
                 {
                   name: "ঈশান চন্দ্র",
+                  relation: "ছেলে",
                   children: [
                     {
                       name: "শরৎ চন্দ্র",
+                      relation: "ছেলে",
                       children: [
-                        { name: "উপেন্দ্র", children: [{ name: "বাবুল ও ৫ মেয়ে" }] },
+                        {
+                          name: "উপেন্দ্র",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "বাবুল", relation: "ছেলে" },
+                            { name: "১ম মেয়ে", relation: "মেয়ে" },
+                            { name: "২য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৩য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৪র্থ মেয়ে", relation: "মেয়ে" },
+                            { name: "৫ম মেয়ে", relation: "মেয়ে" }
+                          ]
+                        },
                         {
                           name: "সুরেন্দ্র",
+                          relation: "ছেলে",
                           children: [
-                            { name: "নীরোদ", children: [{ name: "অপু", children: [{ name: "সুদীপ্ত" }] }] }
+                            {
+                              name: "নীরদ",
+                              relation: "ছেলে",
+                              children: [
+                                {
+                                  name: "অপু",
+                                  relation: "ছেলে",
+                                  children: [
+                                    { name: "সুদীপ্ত", relation: "ছেলে" },
+                                    { name: "অমৃতা", relation: "মেয়ে" }
+                                  ]
+                                }
+                              ]
+                            },
+                            { name: "রাখাল", relation: "ছেলে" }
                           ]
                         }
                       ]
                     },
                     {
-                      name: "অবর্ণাচরণ",
+                      name: "অবনীচরণ",
+                      relation: "ছেলে",
                       children: [
                         {
                           name: "রেবতী",
+                          relation: "সন্তান",
                           children: [
-                            { name: "রাখাল", children: [{ name: "তপু", children: [{ name: "অমৃতা" }] }] },
-                            { name: "দয়াল", children: [{ name: "কিশোর", children: [{ name: "প্রদীপ্ত" }] }] },
-                            { name: "নেপাল", children: [{ name: "বিনোদ", children: [{ name: "উদ্ভাসিতা, অর্ঘ্যয়িতা" }] }] },
-                            { name: "গোপাল", children: [{ name: "মিতা, রিতা, রুমা", children: [{ name: "দুই ছেলে" }] }] }
+                            {
+                              name: "রাখাল",
+                              relation: "ছেলে",
+                              children: [
+                                { name: "অপু", relation: "ছেলে" },
+                                {
+                                  name: "তপু",
+                                  relation: "ছেলে",
+                                  children: [
+                                    { name: "প্রদীপ্ত", relation: "ছেলে" }
+                                  ]
+                                },
+                                {
+                                  name: "কিশোর",
+                                  relation: "ছেলে",
+                                  children: [
+                                    { name: "উদ্ভাসিতা", relation: "মেয়ে" },
+                                    { name: "অর্জোয়িতা", relation: "মেয়ে • বানান অস্পষ্ট" }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              name: "দয়াল",
+                              relation: "ছেলে",
+                              children: [
+                                {
+                                  name: "বিনোদ",
+                                  relation: "ছেলে",
+                                  children: [
+                                    { name: "১ম ছেলে", relation: "ছেলে • নাম উল্লেখ নেই" },
+                                    { name: "২য় ছেলে", relation: "ছেলে • নাম উল্লেখ নেই" }
+                                  ]
+                                },
+                                { name: "মিতা", relation: "মেয়ে" },
+                                { name: "রিতা", relation: "মেয়ে" },
+                                { name: "রুমা", relation: "মেয়ে" }
+                              ]
+                            },
+                            { name: "নেপাল", relation: "ছেলে • পরবর্তী তথ্য নেই" },
+                            {
+                              name: "গোপাল",
+                              relation: "ছেলে",
+                              children: [
+                                { name: "নিশান", relation: "ছেলে" },
+                                { name: "নিশি", relation: "মেয়ে" }
+                              ]
+                            },
+                            { name: "শিপ্রা", relation: "মেয়ে • পরবর্তী তথ্য নেই" },
+                            { name: "গৌরী", relation: "মেয়ে • পরবর্তী তথ্য নেই" }
                           ]
                         }
                       ]
                     },
                     {
                       name: "সূর্য",
+                      relation: "ছেলে",
                       children: [
-                        { name: "মন্টু" },
-                        { name: "স্বর্ণ", children: [{ name: "শিপ্রা, গৌরী", children: [{ name: "নিশান, নিশি" }] }] }
+                        { name: "মন্টু", relation: "ছেলে" },
+                        { name: "স্বর্ণ", relation: "সন্তান" }
                       ]
                     },
                     {
                       name: "নগেন্দ্র",
+                      relation: "ছেলে",
                       children: [
-                        { name: "ভজন", children: [{ name: "দেবাশীষ, শুভাশীষ ও ৫ মেয়ে" }] },
-                        { name: "পূজন", children: [{ name: "হ্যাপী" }] },
-                        { name: "সুকুমার", children: [{ name: "সুকান্ত, সুমন ও ২ মেয়ে" }] },
-                        { name: "বাসুদেব", children: [{ name: "সূচনা, ইতি, বীথি" }] }
+                        {
+                          name: "ভজন",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "দেবাশীষ", relation: "ছেলে" },
+                            { name: "শুভাশীষ", relation: "ছেলে" },
+                            { name: "১ম মেয়ে", relation: "মেয়ে" },
+                            { name: "২য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৩য় মেয়ে", relation: "মেয়ে" },
+                            { name: "৪র্থ মেয়ে", relation: "মেয়ে" },
+                            { name: "৫ম মেয়ে", relation: "মেয়ে" }
+                          ]
+                        },
+                        {
+                          name: "পূজন",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "হ্যাপী", relation: "মেয়ে" }
+                          ]
+                        },
+                        {
+                          name: "সুকুমার",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "সুকান্ত", relation: "ছেলে" },
+                            { name: "সুমনা/সুমন", relation: "ছেলে" },
+                            { name: "১ম মেয়ে", relation: "মেয়ে" },
+                            { name: "২য় মেয়ে", relation: "মেয়ে" }
+                          ]
+                        },
+                        {
+                          name: "বাসুদেব",
+                          relation: "ছেলে",
+                          children: [
+                            { name: "সুচনা", relation: "মেয়ে" },
+                            { name: "ইতি", relation: "মেয়ে" },
+                            { name: "বীথি", relation: "মেয়ে" }
+                          ]
+                        }
                       ]
                     }
                   ]
@@ -439,12 +553,12 @@
             }
           ]
         },
-        { name: "অযোধ্যারাম", note: "পার্শ্ব শাখা" }
+        { name: "অযোধ্যারাম", relation: "ছেলে" }
       ]
     };
 
-    const CARD_W = 212;
-    const CARD_H = 88;
+    const CARD_W = 216;
+    const CARD_H = 90;
     const width = window.innerWidth;
     const height = window.innerHeight;
 
@@ -452,12 +566,12 @@
     const g = svg.append("g");
 
     const zoom = d3.zoom()
-      .scaleExtent([0.28, 2.2])
+      .scaleExtent([0.2, 2.2])
       .on("zoom", (event) => g.attr("transform", event.transform));
 
     svg.call(zoom);
 
-    const treeLayout = d3.tree().nodeSize([245, 165]);
+    const treeLayout = d3.tree().nodeSize([250, 170]);
     const root = d3.hierarchy(familyData);
     let idSeq = 0;
     root.x0 = 0;
@@ -481,7 +595,6 @@
       if (node.children) node.children.forEach(expandAll);
     }
 
-    // শুরুতে শুধু ১ম ও ২য় প্রজন্ম বড় ও পরিষ্কারভাবে দেখাবে!
     collapseDeep(root, 1);
 
     function centerOnNode(d, scale = 1) {
@@ -492,12 +605,11 @@
     }
 
     function update(source, query = "") {
-      const duration = 520;
+      const duration = 500;
       const treeData = treeLayout(root);
       const nodes = treeData.descendants();
       const links = treeData.links();
 
-      // Links
       const link = g.selectAll("path.link")
         .data(links, d => d.target.id || (d.target.id = ++idSeq));
 
@@ -512,7 +624,6 @@
         .attr("d", () => diagonal({ x: source.x, y: source.y }, { x: source.x, y: source.y }))
         .remove();
 
-      // Nodes
       const node = g.selectAll("g.node")
         .data(nodes, d => d.id || (d.id = ++idSeq));
 
@@ -533,10 +644,10 @@
           return `
             <div class="card-wrap">
               <div class="member-card ${d.depth === 0 ? "is-root" : ""}">
-                <div class="gen-pill">প্রজন্ম ${d.depth + 1}</div>
+                <div class="gen-pill">প্রজন্ম ${d.depth + 1} • ${d.data.relation || ""}</div>
                 <div class="member-name">${d.data.name}</div>
                 <div class="member-meta">
-                  ${hasKids ? `সন্তান/শাখা: ${totalKids} • ${isOpen ? "বন্ধ করুন" : "খুলুন"}` : (d.data.note || "তথ্য দেখতে ক্লিক করুন")}
+                  ${hasKids ? `শাখা: ${totalKids} • ${isOpen ? "বন্ধ করুন" : "খুলুন"}` : "বিস্তারিত দেখতে ক্লিক করুন"}
                 </div>
                 ${hasKids ? `<div class="toggle-badge">${isOpen ? "−" : "+"}</div>` : ""}
               </div>
@@ -547,7 +658,7 @@
           if (d.children || d._children) {
             d.children = d.children ? null : d._children;
             update(d, document.getElementById("searchInput").value.trim());
-            if (d.children) centerOnNode(d, 0.95);
+            if (d.children) centerOnNode(d, 0.92);
           } else {
             openModal(d);
           }
@@ -563,7 +674,6 @@
         .attr("transform", d => `translate(${d.x},${d.y})`)
         .style("opacity", 1);
 
-      // Refresh card open/close state and search highlight
       nodeUpdate.select("foreignObject").each(function(d) {
         const card = this.querySelector(".member-card");
         const meta = this.querySelector(".member-meta");
@@ -572,7 +682,7 @@
         const isMatch = query && d.data.name.toLowerCase().includes(query.toLowerCase());
         card.classList.toggle("is-match", !!isMatch);
         if (totalKids > 0) {
-          meta.textContent = `সন্তান/শাখা: ${totalKids} • ${d.children ? "বন্ধ করুন" : "খুলুন"}`;
+          meta.textContent = `শাখা: ${totalKids} • ${d.children ? "বন্ধ করুন" : "খুলুন"}`;
           if (badge) badge.textContent = d.children ? "−" : "+";
         }
       });
@@ -593,7 +703,7 @@
     }
 
     function openModal(d) {
-      document.getElementById("mGen").textContent = `প্রজন্ম #${d.depth + 1}`;
+      document.getElementById("mGen").textContent = `প্রজন্ম #${d.depth + 1} • ${d.data.relation || ""}`;
       document.getElementById("mName").textContent = d.data.name;
       const lineage = d.ancestors().reverse().map(a => a.data.name).join("  →  ");
       document.getElementById("mLineage").textContent = `বংশধারা: ${lineage}`;
@@ -609,7 +719,7 @@
     document.getElementById("expandAllBtn").onclick = () => {
       expandAll(root);
       update(root, document.getElementById("searchInput").value.trim());
-      centerOnNode(root, 0.45);
+      centerOnNode(root, 0.35);
     };
 
     document.getElementById("collapseBtn").onclick = () => {
@@ -628,7 +738,7 @@
         expandAll(root);
         update(root, q);
         const found = root.descendants().find(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
-        if (found) centerOnNode(found, 1.05);
+        if (found) centerOnNode(found, 1.0);
       } else {
         update(root, "");
       }
