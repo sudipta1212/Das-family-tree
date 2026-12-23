@@ -84,7 +84,7 @@
     }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 4px; }
-    .field input, .field textarea {
+    .field input, .field textarea, .field select {
       width: 100%; padding: 8px 11px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
       background: rgba(6,12,26,0.85); color: #fff; font-family: inherit; font-size: 13px;
     }
@@ -120,19 +120,15 @@
       border: 1.5px solid var(--gold); text-align: center;
     }
     .quote-card h3 { font-family: 'Tiro Bangla', serif; font-size: 24px; color: var(--gold); }
-
-    /* Full Arrow Tree (Indented / Connector Tree) */
     .arrow-tree-wrap { background: var(--panel); border: 1px solid var(--gold-soft); border-radius: 20px; padding: 18px; overflow: auto; }
     .arrow-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    .tree-node { margin-left: 22px; border-left: 2px solid rgba(246,201,104,0.45); padding-left: 14px; margin-top: 8px; position: relative; }
+    .tree-node { margin-left: 22px; border-left: 2px solid rgba(246,201,104,0.45); padding-left: 14px; margin-top: 8px; }
     .tree-node.root-node { margin-left: 0; border-left: none; padding-left: 0; }
     .tree-chip {
       display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px;
       background: var(--card); color: var(--ink); border: 1.5px solid #e2b85b; font-weight: 600; cursor: pointer;
     }
     .tree-chip .arrow-tag { color: #b45309; font-weight: 700; }
-
-    /* Footer */
     footer {
       margin: 28px 18px 22px; padding: 18px; border-radius: 20px;
       background: var(--panel); border: 1px solid var(--gold-soft); text-align: center;
@@ -150,7 +146,7 @@
       <div class="om">ॐ</div>
       <div>
         <h1>বংশানুক্রম পোর্টাল</h1>
-        <p>ড্রিল-ডাউন ট্রি • ফুল অ্যারো ট্রি • ডিটেইলস • অ্যাডমিন লকড অনুমোদন</p>
+        <p>ড্রিল-ডাউন ট্রি • ফুল অ্যারো ট্রি • ইমেইল অনুমোদন • মতামত ও সংশোধন</p>
       </div>
     </div>
     <div class="nav-tabs">
@@ -158,6 +154,7 @@
       <button class="tab-btn" data-sec="arrowTreeSec">ফুল অ্যারো ট্রি (→)</button>
       <button class="tab-btn" data-sec="detailsSec">সদস্যদের ডিটেইলস</button>
       <button class="tab-btn" data-sec="gallerySec">ফ্যামিলি ছবি</button>
+      <button class="tab-btn" data-sec="feedbackSec">মতামত ও ভুল সংশোধন</button>
       <button class="tab-btn" data-sec="approvalSec">অ্যাডমিন অনুমোদন <span class="badge-count" id="pendingBadge">0</span></button>
       <button class="action-btn" id="installAppBtn">অ্যাপ ইনস্টল</button>
     </div>
@@ -173,7 +170,7 @@
             <div id="pAvatarSlot"></div>
             <div>
               <h2 id="pHeading">সদস্য নির্বাচন করুন</h2>
-              <p id="pGenText" style="font-size:12px;color:var(--muted);">শুধুমাত্র অ্যাডমিন অনুমোদনের পর লাইভে যুক্ত হবে (ইউজার ডিলিট করতে পারবে না)</p>
+              <p id="pGenText" style="font-size:12px;color:var(--muted);">তথ্য সাবমিট করলে সরাসরি অ্যাডমিন ইমেইলে যাবে</p>
             </div>
           </div>
           <div class="field"><label>সদস্যের ছবি আপলোড</label><input type="file" id="pPhotoInput" accept="image/*" /></div>
@@ -193,7 +190,7 @@
             <div id="kidsEditor"></div>
             <button type="button" class="tab-btn" id="addKidRowBtn" style="margin-top:8px;">+ নতুন ছেলে/মেয়ে যুক্ত করুন</button>
           </div>
-          <button class="primary-btn" id="submitForApprovalBtn">অনুমোদনের জন্য পাঠান</button>
+          <button class="primary-btn" id="submitForApprovalBtn">ইমেইলে অনুমোদনের জন্য পাঠান</button>
           <div class="msg" id="submitMsg"></div>
         </aside>
       </div>
@@ -227,6 +224,25 @@
       <div class="grid-cards" id="galleryGrid"></div>
     </section>
 
+    <section class="section" id="feedbackSec">
+      <div class="panel" style="max-width:680px;margin:0 auto;">
+        <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);margin-bottom:6px;">মতামত ও ভুল তথ্য সংশোধন</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">পরিবারের সদস্যরা এখানে তাদের মতামত জানাতে পারেন অথবা কোনো তথ্যে ভুল থাকলে তা লিখে সরাসরি অ্যাডমিন <strong>Sudipta Das</strong>-এর ইমেইলে পাঠাতে পারেন।</p>
+        <div class="field">
+          <label>বিষয় নির্বাচন করুন</label>
+          <select id="fbType">
+            <option value="ভুল তথ্য সংশোধন">ভুল তথ্য সংশোধন (Correction)</option>
+            <option value="পারিবারিক মতামত / শুভেচ্ছা">পারিবারিক মতামত / শুভেচ্ছা</option>
+          </select>
+        </div>
+        <div class="field"><label>আপনার নাম</label><input type="text" id="fbName" placeholder="আপনার নাম লিখুন" /></div>
+        <div class="field"><label>মোবাইল নম্বর (ঐচ্ছিক)</label><input type="tel" id="fbPhone" placeholder="01XXXXXXXXX" /></div>
+        <div class="field"><label>বিস্তারিত বার্তা / কোন তথ্যটি ভুল</label><textarea id="fbMessage" rows="4" placeholder="উদাহরণ: অমুক ব্যক্তির নাম বা পেশাটি ভুল আছে, সঠিক তথ্য হলো..."></textarea></div>
+        <button class="primary-btn" id="sendFeedbackBtn">অ্যাডমিন ইমেইলে পাঠান</button>
+        <div class="msg" id="fbMsg"></div>
+      </div>
+    </section>
+
     <section class="section" id="approvalSec">
       <div class="panel" style="margin-bottom:14px;" id="adminAuthBox">
         <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);margin-bottom:6px;">অ্যাডমিন অনুমোদন প্যানেল (শুধুমাত্র Sudipta Das)</h2>
@@ -255,10 +271,12 @@
   </footer>
 
   <script>
+    const ADMIN_EMAIL = "sudipta1212das32@gmail.com";
+    const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${ADMIN_EMAIL}`;
     const ADMIN_PIN = "2026";
-    const TREE_KEY = "dasFamilyApprovedTreeV3";
-    const PENDING_KEY = "dasFamilyPendingQueueV3";
-    const GALLERY_KEY = "dasFamilyGalleryV3";
+    const TREE_KEY = "dasFamilyApprovedTreeV4";
+    const PENDING_KEY = "dasFamilyPendingQueueV4";
+    const GALLERY_KEY = "dasFamilyGalleryV4";
     const QUOTES = [
       "“শিকড় যত গভীর হয়, বংশের ছায়া ততই শীতল ও বিস্তৃত হয়।”",
       "“ইতিহাস কেবল অতীত নয়; প্রতিটি প্রজন্মের ভালোবাসায় তা বেঁচে থাকে।”",
@@ -341,12 +359,10 @@
 
     const clone = o => JSON.parse(JSON.stringify(o));
     const safeLoad = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") || f; } catch { return f; } };
-
     let approvedTree = safeLoad(TREE_KEY, clone(DEFAULT_TREE));
     let pendingQueue = safeLoad(PENDING_KEY, []);
     let galleryList = safeLoad(GALLERY_KEY, []);
     let isAdminLoggedIn = sessionStorage.getItem("dasAdminAuth") === "1";
-
     let selectedPath = [approvedTree];
     let draftPhoto = null, draftSpousePhoto = null, draftKidsRows = [];
 
@@ -361,6 +377,15 @@
         if (msgEl) { msgEl.textContent = "স্টোরেজ সীমা ছাড়িয়ে গেছে—ছোট ছবি দিন।"; msgEl.classList.add("err"); }
         return false;
       }
+    }
+
+    async function sendEmailToAdmin(payloadObj) {
+      const res = await fetch(FORMSUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payloadObj)
+      });
+      return res.ok;
     }
 
     function compressImage(file, cb) {
@@ -381,14 +406,12 @@
 
     const avatarEl = (src, name, cls = "avatar") =>
       src ? `<img class="${cls}" src="${src}" alt="${name}" />` : `<div class="${cls}">${(name || "ॐ").trim()[0]}</div>`;
-
     const findNodeById = (n, id) => {
       if (n.id === id) return n;
       for (const c of (n.children || [])) { const f = findNodeById(c, id); if (f) return f; }
       return null;
     };
 
-    // Navigation
     document.querySelectorAll(".tab-btn[data-sec]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn[data-sec]").forEach(b => b.classList.remove("active"));
@@ -402,7 +425,6 @@
       };
     });
 
-    // Install App
     let deferredPrompt = null;
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
     document.getElementById("installAppBtn").onclick = async () => {
@@ -410,24 +432,17 @@
       else alert("ব্রাউজারের মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' চাপুন।");
     };
 
-    // Drill-down Tree
     function renderPathBar() {
       const bar = document.getElementById("pathBar");
-      bar.innerHTML = `<span style="color:var(--muted)">বংশধারা:</span> ` + selectedPath.map((n, i) =>
-        `<span class="crumb" data-i="${i}">${n.name}</span>`
-      ).join(" › ");
+      bar.innerHTML = `<span style="color:var(--muted)">বংশধারা:</span> ` + selectedPath.map((n, i) => `<span class="crumb" data-i="${i}">${n.name}</span>`).join(" › ");
       bar.querySelectorAll(".crumb").forEach(c => c.onclick = () => { selectedPath = selectedPath.slice(0, Number(c.dataset.i) + 1); renderTreeSection(); });
     }
 
     function renderColumns() {
       const wrap = document.getElementById("columns"); wrap.innerHTML = "";
-      const colLists = [
-        { gen: 1, items: [approvedTree] },
-        ...selectedPath.slice(0, -1).map((n, i) => ({ gen: i + 2, items: n.children || [] }))
-      ];
+      const colLists = [{ gen: 1, items: [approvedTree] }, ...selectedPath.slice(0, -1).map((n, i) => ({ gen: i + 2, items: n.children || [] }))];
       const last = selectedPath[selectedPath.length - 1];
       if (last?.children?.length) colLists.push({ gen: selectedPath.length + 1, items: last.children });
-
       colLists.forEach((col, colIdx) => {
         const colEl = document.createElement("div"); colEl.className = "col";
         colEl.innerHTML = `<div class="col-title"><span>প্রজন্ম ${col.gen}</span><span>${col.items.length} জন</span></div>`;
@@ -437,10 +452,7 @@
           const item = document.createElement("div");
           item.className = `member-item ${active ? "active" : ""} ${fem ? "female" : ""} ${node.unnamed ? "unnamed" : ""}`;
           item.innerHTML = `${avatarEl(node.photo, node.name)}<div class="item-meta"><div class="item-name">${node.name}</div><div class="item-sub">${node.occupation || node.relation || ""}${node.spouse ? " • সঙ্গী: " + node.spouse : ""}</div></div><div>${node.children?.length ? "›" : "•"}</div>`;
-          item.onclick = () => {
-            selectedPath = selectedPath.slice(0, colIdx); selectedPath.push(node);
-            renderTreeSection(); requestAnimationFrame(() => wrap.scrollTo({ left: wrap.scrollWidth, behavior: "smooth" }));
-          };
+          item.onclick = () => { selectedPath = selectedPath.slice(0, colIdx); selectedPath.push(node); renderTreeSection(); requestAnimationFrame(() => wrap.scrollTo({ left: wrap.scrollWidth, behavior: "smooth" })); };
           colEl.appendChild(item);
         });
         wrap.appendChild(colEl);
@@ -454,11 +466,7 @@
         row.innerHTML = `${avatarEl(k.photo, k.name, "mini-preview")}<div><input type="file" accept="image/*" data-idx="${idx}" class="kid-photo-inp" style="font-size:10.5px;color:var(--muted);" /><input type="text" value="${k.name || ""}" placeholder="ছেলে বা মেয়ের নাম" data-idx="${idx}" class="kid-name-inp" style="margin-top:4px;width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:#070e1f;color:#fff;" /></div><button type="button" class="tab-btn" data-del="${idx}">✕</button>`;
         box.appendChild(row);
       });
-      box.querySelectorAll(".kid-photo-inp").forEach(inp => inp.onchange = e => {
-        const f = e.target.files[0]; if (!f) return;
-        const i = Number(e.target.dataset.idx);
-        compressImage(f, b64 => { draftKidsRows[i].photo = b64; renderKidsEditor(); });
-      });
+      box.querySelectorAll(".kid-photo-inp").forEach(inp => inp.onchange = e => { const f = e.target.files[0]; if (!f) return; compressImage(f, b64 => { draftKidsRows[Number(e.target.dataset.idx)].photo = b64; renderKidsEditor(); }); });
       box.querySelectorAll(".kid-name-inp").forEach(inp => inp.oninput = e => { draftKidsRows[Number(e.target.dataset.idx)].name = e.target.value; });
       box.querySelectorAll("[data-del]").forEach(btn => btn.onclick = () => { draftKidsRows.splice(Number(btn.dataset.del), 1); renderKidsEditor(); });
     }
@@ -481,23 +489,14 @@
 
     function renderTreeSection() { renderPathBar(); renderColumns(); renderEditor(); }
 
-    document.getElementById("pPhotoInput").onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      compressImage(f, b64 => { draftPhoto = b64; document.getElementById("pAvatarSlot").innerHTML = avatarEl(b64, "img", "profile-photo"); });
-    };
-    document.getElementById("pSpousePhotoInput").onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      compressImage(f, b64 => { draftSpousePhoto = b64; document.getElementById("pSpousePreview").innerHTML = `<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`; });
-    };
-    document.getElementById("addKidRowBtn").onclick = () => {
-      draftKidsRows.push({ id: "kid-" + Date.now() + "-" + draftKidsRows.length, name: "", photo: null, relation: "সন্তান" });
-      renderKidsEditor();
-    };
+    document.getElementById("pPhotoInput").onchange = e => { const f = e.target.files[0]; if (!f) return; compressImage(f, b64 => { draftPhoto = b64; document.getElementById("pAvatarSlot").innerHTML = avatarEl(b64, "img", "profile-photo"); }); };
+    document.getElementById("pSpousePhotoInput").onchange = e => { const f = e.target.files[0]; if (!f) return; compressImage(f, b64 => { draftSpousePhoto = b64; document.getElementById("pSpousePreview").innerHTML = `<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`; }); };
+    document.getElementById("addKidRowBtn").onclick = () => { draftKidsRows.push({ id: "kid-" + Date.now() + "-" + draftKidsRows.length, name: "", photo: null, relation: "সন্তান" }); renderKidsEditor(); };
 
-    document.getElementById("submitForApprovalBtn").onclick = () => {
+    document.getElementById("submitForApprovalBtn").onclick = async () => {
       const msgEl = document.getElementById("submitMsg"); msgEl.classList.remove("err");
       const target = selectedPath[selectedPath.length - 1];
-      pendingQueue.push({
+      const req = {
         queueId: "req-" + Date.now(), targetId: target.id,
         fullName: document.getElementById("pFullName").value.trim() || target.name,
         occupation: document.getElementById("pOccupation").value.trim(),
@@ -505,108 +504,97 @@
         spousePhoto: draftSpousePhoto, phone: document.getElementById("pPhone").value.trim(),
         address: document.getElementById("pAddress").value.trim(), photo: draftPhoto,
         kids: draftKidsRows.filter(k => k.name.trim()).map(k => ({ ...k, name: k.name.trim() }))
-      });
-      if (saveAll(msgEl)) { msgEl.textContent = "অনুমোদনের জন্য পাঠানো হয়েছে! অ্যাডমিন Sudipta Das অনুমোদন করলে যুক্ত হবে।"; setTimeout(() => (msgEl.textContent = ""), 3500); }
+      };
+      pendingQueue.push(req);
+      saveAll(msgEl);
+      msgEl.textContent = "অ্যাডমিন ইমেইলে পাঠানো হচ্ছে...";
+      try {
+        const ok = await sendEmailToAdmin({
+          _subject: `নতুন বংশানুক্রম তথ্য: ${req.fullName}`,
+          Target_Member: target.name, Full_Name: req.fullName,
+          Occupation: req.occupation || "—", Spouse: req.spouse || "—",
+          Phone: req.phone || "—", Address: req.address || "—",
+          Children: req.kids.map(k => k.name).join(", ") || "—"
+        });
+        msgEl.textContent = ok
+          ? `আপনার তথ্য ${ADMIN_EMAIL}-এ পাঠানো হয়েছে! অ্যাডমিন অনুমোদন করলে যুক্ত হবে।`
+          : "ইমেইল পাঠাতে সমস্যা হয়েছে—WhatsApp: 01580485253-এ যোগাযোগ করুন।";
+      } catch {
+        msgEl.textContent = "ইন্টারনেট বা ইমেইল সার্ভিসে সমস্যা হয়েছে। WhatsApp: 01580485253-এ জানান।";
+        msgEl.classList.add("err");
+      }
     };
 
-    // Full Arrow Tree
+    document.getElementById("sendFeedbackBtn").onclick = async () => {
+      const msgEl = document.getElementById("fbMsg"); msgEl.classList.remove("err");
+      const name = document.getElementById("fbName").value.trim();
+      const message = document.getElementById("fbMessage").value.trim();
+      if (!name || !message) { msgEl.textContent = "দয়া করে নাম ও বার্তা লিখুন।"; msgEl.classList.add("err"); return; }
+      msgEl.textContent = "পাঠানো হচ্ছে...";
+      try {
+        const ok = await sendEmailToAdmin({
+          _subject: `[Das Family] ${document.getElementById("fbType").value} - ${name}`,
+          Sender_Name: name, Type: document.getElementById("fbType").value,
+          Phone: document.getElementById("fbPhone").value.trim() || "—", Message: message
+        });
+        if (ok) { msgEl.textContent = "ধন্যবাদ! আপনার বার্তা অ্যাডমিন Sudipta Das-এর ইমেইলে পাঠানো হয়েছে।"; document.getElementById("fbMessage").value = ""; }
+        else { msgEl.textContent = "পাঠাতে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"; msgEl.classList.add("err"); }
+      } catch { msgEl.textContent = "নেটওয়ার্ক সমস্যা হয়েছে।"; msgEl.classList.add("err"); }
+    };
+
     function buildArrowNode(n, isRoot = false, expandAll = false) {
-      const wrap = document.createElement("div");
-      wrap.className = "tree-node" + (isRoot ? " root-node" : "");
-      const chip = document.createElement("div");
-      chip.className = "tree-chip";
+      const wrap = document.createElement("div"); wrap.className = "tree-node" + (isRoot ? " root-node" : "");
+      const chip = document.createElement("div"); chip.className = "tree-chip";
       const hasKids = !!(n.children && n.children.length);
       chip.innerHTML = `${avatarEl(n.photo, n.name, "avatar")}<span>${n.name}</span>${hasKids ? `<span class="arrow-tag">→ (${n.children.length})</span>` : ""}`;
-      const kidsWrap = document.createElement("div");
-      kidsWrap.style.display = expandAll || isRoot ? "block" : "none";
-      if (hasKids) {
-        n.children.forEach(c => kidsWrap.appendChild(buildArrowNode(c, false, expandAll)));
-        chip.onclick = () => { kidsWrap.style.display = kidsWrap.style.display === "none" ? "block" : "none"; };
-      }
-      wrap.appendChild(chip);
-      if (hasKids) wrap.appendChild(kidsWrap);
-      return wrap;
+      const kidsWrap = document.createElement("div"); kidsWrap.style.display = expandAll || isRoot ? "block" : "none";
+      if (hasKids) { n.children.forEach(c => kidsWrap.appendChild(buildArrowNode(c, false, expandAll))); chip.onclick = () => { kidsWrap.style.display = kidsWrap.style.display === "none" ? "block" : "none"; }; }
+      wrap.appendChild(chip); if (hasKids) wrap.appendChild(kidsWrap); return wrap;
     }
-    function renderArrowTree(expandAll = false) {
-      const c = document.getElementById("arrowTreeContainer"); c.innerHTML = "";
-      c.appendChild(buildArrowNode(approvedTree, true, expandAll));
-    }
+    function renderArrowTree(expandAll = false) { const c = document.getElementById("arrowTreeContainer"); c.innerHTML = ""; c.appendChild(buildArrowNode(approvedTree, true, expandAll)); }
     document.getElementById("expandArrowBtn").onclick = () => renderArrowTree(true);
     document.getElementById("collapseArrowBtn").onclick = () => renderArrowTree(false);
 
-    // Details (Read-only, no delete)
     function flattenNodes(n, out = []) { out.push(n); (n.children || []).forEach(c => flattenNodes(c, out)); return out; }
     function renderDetails() {
       const q = document.getElementById("detailsSearch").value.trim().toLowerCase();
       const all = flattenNodes(approvedTree).filter(n => !q || [n.name, n.occupation, n.spouse, n.address, n.phone].some(v => (v || "").toLowerCase().includes(q)));
-      document.getElementById("detailsGrid").innerHTML = all.map(n => `
-        <div class="detail-card">
-          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
-            ${avatarEl(n.photo, n.name, "profile-photo")}
-            <div><h3 style="font-family:'Tiro Bangla',serif;color:var(--gold);">${n.name}</h3><div style="font-size:12px;color:var(--muted);">${n.occupation || n.relation || ""}</div></div>
-          </div>
-          <div style="font-size:12.5px;"><strong>বউ/জামাই:</strong> ${n.spouse || "—"}</div>
-          <div style="font-size:12.5px;"><strong>মোবাইল:</strong> ${n.phone || "—"}</div>
-          <div style="font-size:12.5px;"><strong>ঠিকানা:</strong> ${n.address || "—"}</div>
-        </div>
-      `).join("");
+      document.getElementById("detailsGrid").innerHTML = all.map(n => `<div class="detail-card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">${avatarEl(n.photo, n.name, "profile-photo")}<div><h3 style="font-family:'Tiro Bangla',serif;color:var(--gold);">${n.name}</h3><div style="font-size:12px;color:var(--muted);">${n.occupation || n.relation || ""}</div></div></div><div style="font-size:12.5px;"><strong>বউ/জামাই:</strong> ${n.spouse || "—"}</div><div style="font-size:12.5px;"><strong>মোবাইল:</strong> ${n.phone || "—"}</div><div style="font-size:12.5px;"><strong>ঠিকানা:</strong> ${n.address || "—"}</div></div>`).join("");
     }
     document.getElementById("detailsSearch").oninput = renderDetails;
 
-    // Gallery (Upload only, no delete)
     function renderGallery() {
       const g = document.getElementById("galleryGrid");
-      g.innerHTML = galleryList.length ? galleryList.map(x => `<div class="photo-card"><img src="${x.src}" alt="" /><div style="padding:10px 12px;font-size:13px;">${x.caption || "পারিবারিক ছবি"}</div></div>`).join("")
-        : `<div class="panel" style="color:var(--muted);">এখনো কোনো ছবি নেই।</div>`;
+      g.innerHTML = galleryList.length ? galleryList.map(x => `<div class="photo-card"><img src="${x.src}" alt="" /><div style="padding:10px 12px;font-size:13px;">${x.caption || "পারিবারিক ছবি"}</div></div>`).join("") : `<div class="panel" style="color:var(--muted);">এখনো কোনো ছবি নেই।</div>`;
     }
     document.getElementById("uploadFamPhotoBtn").onclick = () => {
       const f = document.getElementById("famPhotoInput").files[0]; if (!f) return;
-      const cap = document.getElementById("famCaptionInput").value.trim();
-      compressImage(f, src => { galleryList.unshift({ src, caption: cap }); saveAll(); renderGallery(); });
+      compressImage(f, src => { galleryList.unshift({ src, caption: document.getElementById("famCaptionInput").value.trim() }); saveAll(); renderGallery(); });
     };
 
-    // Admin Auth + Approval Queue
     function syncAdminUI() {
       document.getElementById("adminLogoutBtn").style.display = isAdminLoggedIn ? "inline-flex" : "none";
       document.getElementById("adminAuthMsg").textContent = isAdminLoggedIn ? "অ্যাডমিন (Sudipta Das) হিসেবে লগইন করা আছে।" : "লগইন ছাড়া Approve/Reject বন্ধ।";
     }
     document.getElementById("adminLoginBtn").onclick = () => {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === ADMIN_PIN) { isAdminLoggedIn = true; sessionStorage.setItem("dasAdminAuth", "1"); syncAdminUI(); renderApprovals(); }
+      if (document.getElementById("adminPinInput").value.trim() === ADMIN_PIN) { isAdminLoggedIn = true; sessionStorage.setItem("dasAdminAuth", "1"); syncAdminUI(); renderApprovals(); }
       else { const m = document.getElementById("adminAuthMsg"); m.textContent = "ভুল PIN!"; m.classList.add("err"); }
     };
-    document.getElementById("adminLogoutBtn").onclick = () => {
-      isAdminLoggedIn = false; sessionStorage.removeItem("dasAdminAuth"); syncAdminUI(); renderApprovals();
-    };
+    document.getElementById("adminLogoutBtn").onclick = () => { isAdminLoggedIn = false; sessionStorage.removeItem("dasAdminAuth"); syncAdminUI(); renderApprovals(); };
 
     function renderApprovals() {
       syncAdminUI();
       const list = document.getElementById("pendingList");
       if (!pendingQueue.length) { list.innerHTML = `<div class="panel" style="color:var(--muted);">কোনো পেন্ডিং অনুরোধ নেই।</div>`; return; }
-      list.innerHTML = pendingQueue.map((item, idx) => `
-        <div class="queue-item">
-          <div style="display:flex;gap:12px;align-items:center;">${avatarEl(item.photo, item.fullName, "profile-photo")}<div><strong style="color:var(--gold);font-size:17px;">${item.fullName}</strong><div style="font-size:12px;color:var(--muted);">পেশা: ${item.occupation || "—"} • সঙ্গী: ${item.spouse || "—"} • সন্তান: ${item.kids.length}</div></div></div>
-          ${isAdminLoggedIn
-            ? `<div style="display:flex;gap:8px;"><button class="action-btn" onclick="approveItem(${idx})">Approve</button><button class="tab-btn" onclick="rejectItem(${idx})">Reject</button></div>`
-            : `<span style="font-size:12px;color:var(--amber);">শুধুমাত্র অ্যাডমিন অনুমোদন করতে পারবেন</span>`}
-        </div>
-      `).join("");
+      list.innerHTML = pendingQueue.map((item, idx) => `<div class="queue-item"><div style="display:flex;gap:12px;align-items:center;">${avatarEl(item.photo, item.fullName, "profile-photo")}<div><strong style="color:var(--gold);font-size:17px;">${item.fullName}</strong><div style="font-size:12px;color:var(--muted);">পেশা: ${item.occupation || "—"} • সঙ্গী: ${item.spouse || "—"} • সন্তান: ${item.kids.length}</div></div></div>${isAdminLoggedIn ? `<div style="display:flex;gap:8px;"><button class="action-btn" onclick="approveItem(${idx})">Approve</button><button class="tab-btn" onclick="rejectItem(${idx})">Reject</button></div>` : `<span style="font-size:12px;color:var(--amber);">শুধুমাত্র অ্যাডমিন অনুমোদন করতে পারবেন</span>`}</div>`).join("");
     }
 
     window.approveItem = idx => {
       if (!isAdminLoggedIn) return;
-      const item = pendingQueue[idx];
-      const target = findNodeById(approvedTree, item.targetId) || approvedTree;
-      Object.assign(target, {
-        name: item.fullName, occupation: item.occupation, spouse: item.spouse,
-        spousePhoto: item.spousePhoto || target.spousePhoto || null,
-        phone: item.phone, address: item.address, photo: item.photo || target.photo || null
-      });
+      const item = pendingQueue[idx], target = findNodeById(approvedTree, item.targetId) || approvedTree;
+      Object.assign(target, { name: item.fullName, occupation: item.occupation, spouse: item.spouse, spousePhoto: item.spousePhoto || target.spousePhoto || null, phone: item.phone, address: item.address, photo: item.photo || target.photo || null });
       const existing = target.children || [];
-      target.children = item.kids.map((k, i) => {
-        const m = existing.find(ek => ek.id === k.id) || existing[i];
-        return { ...(m || {}), id: k.id || `k-${Date.now()}-${i}`, name: k.name, photo: k.photo || m?.photo || null, relation: k.relation || "সন্তান" };
-      });
+      target.children = item.kids.map((k, i) => { const m = existing.find(ek => ek.id === k.id) || existing[i]; return { ...(m || {}), id: k.id || `k-${Date.now()}-${i}`, name: k.name, photo: k.photo || m?.photo || null, relation: k.relation || "সন্তান" }; });
       pendingQueue.splice(idx, 1); saveAll(); renderApprovals(); renderTreeSection();
       const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
       document.getElementById("greetingBox").innerHTML = `<div class="quote-card"><h3>ধন্যবাদ, ${item.fullName}!</h3><p style="font-size:13.5px;margin-top:4px;">আপনার শেয়ার করা পারিবারিক তথ্য অ্যাডমিন Sudipta Das অনুমোদন করেছেন।</p><blockquote style="margin:10px 0;">${quote}</blockquote><button class="action-btn" onclick="navigator.clipboard?.writeText('ধন্যবাদ ${item.fullName}! ${quote}')">বার্তা কপি করুন</button></div>`;
