@@ -3,489 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>বংশানুক্রম ছক | Das Family Heritage</title>
+  <title>বংশানুক্রম পোর্টাল | Das Family Heritage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root {
-      --bg-0: #050914;
-      --bg-1: #0b152d;
-      --gold: #f7cb6b;
-      --gold-2: #d4962a;
-      --gold-soft: rgba(247, 203, 107, 0.26);
-      --glass: rgba(9, 18, 40, 0.8);
-      --card: linear-gradient(160deg, #fffdf8 0%, #f5ebd6 100%);
-      --ink: #131c31;
-      --muted: #5b6b88;
-      --accent: #e0533c;
-      --text: #f1f5f9;
+      --bg: #080e1d;
+      --panel: #0f1a33;
+      --panel-2: #152445;
+      --gold: #f5c869;
+      --gold-soft: rgba(245, 200, 105, 0.24);
+      --text: #f8fafc;
+      --muted: #9fb0cf;
+      --card: #f9f4e8;
+      --ink: #121b2e;
+      --rose: #fb7185;
+      --amber: #f59e0b;
+      --ok: #10b981;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Hind Siliguri', sans-serif;
       background:
-        radial-gradient(ellipse 75% 55% at 15% 10%, rgba(59, 130, 246, 0.26), transparent 60%),
-        radial-gradient(ellipse 65% 55% at 88% 82%, rgba(245, 158, 11, 0.18), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 55% 45%, rgba(139, 92, 246, 0.12), transparent 65%),
-        linear-gradient(155deg, var(--bg-0) 0%, var(--bg-1) 58%, #040812 100%);
+        radial-gradient(circle at 12% 12%, rgba(59, 130, 246, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(245, 200, 105, 0.14), transparent 42%),
+        var(--bg);
       color: var(--text);
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-
-    #auroraCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-
     header {
-      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      padding: 11px 18px; border-radius: 18px;
-      background: var(--glass); backdrop-filter: blur(18px);
-      border: 1px solid var(--gold-soft);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(9, 16, 34, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--gold-soft);
     }
-
     .brand { display: flex; align-items: center; gap: 12px; }
     .om {
-      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-      background: linear-gradient(135deg, #ffe8a8, var(--gold-2));
-      color: #191005; font-size: 23px; font-weight: 700;
-      box-shadow: 0 0 26px rgba(247, 203, 107, 0.45);
-      animation: omPulse 3.5s ease-in-out infinite;
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #ffe49e, #c98c22); color: #191105; font-size: 22px; font-weight: 700;
     }
-    @keyframes omPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(247, 203, 107, 0.35); }
-      50% { transform: scale(1.05); box-shadow: 0 0 34px rgba(247, 203, 107, 0.65); }
-    }
-    .brand h1 {
-      font-family: 'Tiro Bangla', serif; font-size: 21px;
-      background: linear-gradient(90deg, #fff5d6, var(--gold), #fde68a);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15;
-    }
-    .brand p { font-size: 11.5px; color: #adc0e3; }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-
+    .brand h1 { font-family: 'Tiro Bangla', serif; font-size: 21px; color: var(--gold); line-height: 1.1; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input[type="search"] {
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-soft);
-      background: rgba(4, 9, 22, 0.72); color: #fff; outline: none; width: 215px;
-      font-family: inherit; font-size: 13px; transition: 0.25s ease;
+      background: #070d1b; color: #fff; width: 220px; outline: none; font-family: inherit;
     }
-    input[type="search"]:focus {
-      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(247, 203, 107, 0.2); width: 245px;
+    button, label.btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-soft);
+      background: rgba(245, 200, 105, 0.13); color: var(--gold); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    button:hover, label.btn:hover { background: var(--gold); color: #091022; }
+
+    .path-bar {
+      padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: rgba(15, 26, 51, 0.65); border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13px;
+    }
+    .crumb {
+      padding: 4px 10px; border-radius: 999px; background: var(--panel-2);
+      color: var(--gold); cursor: pointer; border: 1px solid transparent;
+    }
+    .crumb:hover { border-color: var(--gold); }
+
+    .workspace {
+      flex: 1; display: grid; grid-template-columns: 1fr 390px; min-height: calc(100vh - 116px);
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .profile-panel { border-left: none !important; border-top: 1px solid var(--gold-soft); }
     }
 
-    .match-badge {
-      font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd; display: none;
+    /* Drill-Down Columns */
+    .columns {
+      display: flex; gap: 14px; padding: 18px 20px; overflow-x: auto; align-items: flex-start;
     }
-    .match-badge.show { display: inline-block; }
+    .col {
+      min-width: 270px; max-width: 290px; flex-shrink: 0;
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 14px; box-shadow: 0 14px 35px rgba(0,0,0,0.35);
+    }
+    .col-title {
+      font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.4px;
+      margin-bottom: 10px; display: flex; justify-content: space-between;
+    }
+    .member-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border-radius: 14px; margin-bottom: 8px;
+      background: var(--card); color: var(--ink); cursor: pointer;
+      border: 2px solid transparent; transition: 0.18s;
+    }
+    .member-item:hover { transform: translateX(2px); border-color: #e3b859; }
+    .member-item.active { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.22); background: #fff9eb; }
+    .member-item.female { border-left: 5px solid var(--rose); }
+    .member-item.unnamed { border-left: 5px solid var(--amber); }
 
-    button, label.btn-file {
-      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--gold-soft);
-      background: rgba(247, 203, 107, 0.13); color: var(--gold); cursor: pointer;
-      font-family: inherit; font-size: 12.5px; font-weight: 600; transition: all 0.22s ease;
-      display: inline-flex; align-items: center; gap: 5px;
+    .avatar {
+      width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+      background: #e2e8f0; display: grid; place-items: center; font-weight: 700; color: #334155;
+      border: 1.5px solid #d4a441;
     }
-    button:hover, label.btn-file:hover {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #091124; transform: translateY(-1px);
-    }
+    .item-meta { flex: 1; min-width: 0; }
+    .item-name { font-family: 'Tiro Bangla', serif; font-size: 16px; font-weight: 700; line-height: 1.15; }
+    .item-sub { font-size: 11.5px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .arrow { font-size: 16px; color: #64748b; font-weight: 700; }
 
-    .breadcrumb {
-      position: fixed; top: 86px; left: 18px; z-index: 22; max-width: calc(100vw - 36px);
-      padding: 6px 14px; border-radius: 999px; background: rgba(9, 18, 40, 0.68);
-      backdrop-filter: blur(12px); border: 1px solid rgba(247, 203, 107, 0.18);
-      font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    /* Profile Editor Panel */
+    .profile-panel {
+      background: var(--panel); border-left: 1px solid var(--gold-soft);
+      padding: 20px; overflow-y: auto;
     }
-    .breadcrumb strong { color: var(--gold); }
+    .profile-top { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+    .profile-photo {
+      width: 82px; height: 82px; border-radius: 18px; object-fit: cover;
+      border: 2px solid var(--gold); background: var(--panel-2);
+      display: grid; place-items: center; font-size: 28px; color: var(--gold); flex-shrink: 0;
+    }
+    .profile-top h2 { font-family: 'Tiro Bangla', serif; font-size: 24px; color: #fff; }
+    .profile-top p { font-size: 12.5px; color: var(--muted); }
 
-    #canvas { position: relative; z-index: 5; width: 100vw; height: 100vh; cursor: grab; }
-    #canvas:active { cursor: grabbing; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field textarea {
+      width: 100%; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.14); background: #081022;
+      color: #fff; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field textarea { min-height: 64px; resize: vertical; }
 
-    .link { fill: none; stroke: url(#branchGrad); stroke-width: 2.5px; stroke-linecap: round; }
-
-    .card-wrap { width: 100%; height: 100%; padding: 4px; display: flex; align-items: center; justify-content: center; }
-
-    .member-card {
-      width: 100%; height: 100%; background: var(--card); color: var(--ink);
-      border-radius: 16px; border: 2px solid #e1b658;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 #fff;
-      padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-      text-align: center; position: relative; cursor: pointer;
-      transition: transform 0.22s ease, box-shadow 0.22s ease; user-select: none;
-    }
-    .member-card:hover {
-      transform: translateY(-3px) scale(1.025);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(247, 203, 107, 0.48);
-    }
-    .member-card.is-root { background: linear-gradient(145deg, #fff7df, #f5c965); border: 2.5px solid #fff3cc; }
-    .member-card.is-female { border-color: #fb7185; }
-    .member-card.is-unclear { border-style: dashed; border-color: #f59e0b; }
-    .member-card.is-match {
-      background: linear-gradient(145deg, #ffe082, #ff9f43);
-      border-color: var(--accent); box-shadow: 0 0 30px rgba(224, 83, 60, 0.8);
-    }
-    .member-card.is-selected { outline: 3px solid #38bdf8; outline-offset: 2px; }
-
-    .pill-row { display: flex; gap: 4px; align-items: center; margin-bottom: 3px; }
-    .pill {
-      font-size: 9.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 999px;
-      background: rgba(19, 28, 49, 0.09); color: #334155;
-    }
-    .pill.rel-female { background: rgba(225, 29, 72, 0.14); color: #be123c; }
-    .pill.rel-unclear { background: rgba(245, 158, 11, 0.22); color: #92400e; }
-
-    .member-name { font-family: 'Tiro Bangla', serif; font-size: 16.5px; font-weight: 700; line-height: 1.18; color: var(--ink); }
-    .member-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
-    .toggle-badge {
-      position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%);
-      width: 24px; height: 24px; border-radius: 50%; background: #091229; color: var(--gold);
-      border: 2px solid var(--gold); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1;
-    }
-
-    .dock-left { position: fixed; bottom: 16px; left: 16px; z-index: 25; display: flex; flex-direction: column; gap: 8px; }
-    .legend {
-      padding: 8px 12px; border-radius: 14px; background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-soft); font-size: 11px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 10px;
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-    .zoom-row { display: flex; gap: 6px; }
-    .zoom-row button { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
-
-    .dock-right { position: fixed; bottom: 16px; right: 16px; z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    #minimap {
-      width: 196px; height: 104px; border-radius: 14px; background: rgba(6, 12, 28, 0.85);
-      border: 1px solid var(--gold-soft); box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-    }
-    .credit {
-      padding: 7px 14px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-soft); font-size: 12px; color: #b6c5e3;
-    }
+    .save-row { display: flex; gap: 8px; margin-top: 14px; }
+    .save-btn { flex: 1; background: linear-gradient(135deg, #f5c869, #cf9123); color: #091022; border: none; }
+    .status-msg { margin-top: 10px; font-size: 12.5px; color: var(--ok); min-height: 18px; }
+    .credit { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
     .credit span { color: var(--gold); font-weight: 700; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(3, 7, 18, 0.76); backdrop-filter: blur(7px);
-      display: none; place-items: center; padding: 18px;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      width: min(470px, 100%); background: linear-gradient(160deg, #11224a, #081024);
-      border: 1.5px solid var(--gold); border-radius: 22px; padding: 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.7);
-    }
-    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 27px; color: #fff; margin: 6px 0 10px; }
-    .modal .box {
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 11px 13px; color: #cbd5e1; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px;
-    }
-    .modal textarea {
-      width: 100%; min-height: 76px; border-radius: 12px; padding: 10px 12px;
-      background: rgba(4, 9, 22, 0.75); border: 1px solid var(--gold-soft);
-      color: #fff; font-family: inherit; font-size: 13px; outline: none; margin-bottom: 14px;
-    }
-    .modal-actions { display: flex; gap: 8px; }
-    .modal-actions button { flex: 1; justify-content: center; padding: 10px; }
-    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-2)) !important; color: #091124 !important; }
   </style>
 </head>
 <body>
-  <canvas id="auroraCanvas"></canvas>
-
   <header>
     <div class="brand">
       <div class="om">ॐ</div>
       <div>
-        <h1>বংশানুক্রম ছক</h1>
-        <p>ক্লিক: শাখা খুলুন/বন্ধ করুন • ডান-ক্লিক: তথ্য ও নোট</p>
+        <h1>বংশানুক্রম পোর্টাল</h1>
+        <p>কলামে ক্লিক করে শাখা খুলুন • ডানে ছবি ও সম্পূর্ণ তথ্য সেভ করুন</p>
       </div>
     </div>
-    <div class="controls">
-      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: অপু, সুদীপ্ত)..." />
-      <span class="match-badge" id="matchBadge"></span>
-      <button id="expandAllBtn">সব খুলুন</button>
-      <button id="collapseBtn">শুরুতে ফিরুন</button>
-      <button id="exportJsonBtn">JSON সেভ</button>
-      <label class="btn-file">JSON লোড <input id="importJsonInput" type="file" accept=".json" hidden /></label>
-      <button id="exportPngBtn">PNG ছবি</button>
+    <div class="actions">
+      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: সুদীপ্ত)..." />
+      <button id="exportBtn">JSON ব্যাকআপ</button>
+      <label class="btn">JSON লোড <input id="importInput" type="file" accept=".json" hidden /></label>
+      <button id="resetDataBtn">মূল ছকে ফিরুন</button>
     </div>
   </header>
 
-  <div class="breadcrumb" id="breadcrumb">বংশধারা: <strong>শ্রী রাম সেবক</strong></div>
+  <div class="path-bar" id="pathBar"></div>
 
-  <svg id="canvas">
-    <defs>
-      <linearGradient id="branchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f7cb6b" stop-opacity="0.95" />
-        <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.72" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <div class="dock-left">
-    <div class="legend">
-      <span><i class="dot" style="background:#f7cb6b"></i>আদি/পুত্র শাখা</span>
-      <span><i class="dot" style="background:#fb7185"></i>কন্যা/মেয়ে</span>
-      <span><i class="dot" style="background:#f59e0b"></i>উল্লেখ নেই</span>
-    </div>
-    <div class="zoom-row">
-      <button id="zoomInBtn" title="জুম ইন">+</button>
-      <button id="zoomOutBtn" title="জুম আউট">−</button>
-      <button id="resetBtn" title="সেন্টার">⌖</button>
-    </div>
-  </div>
-
-  <div class="dock-right">
-    <canvas id="minimap"></canvas>
-    <div class="credit">Prepared by <span>Sudipta Das</span></div>
-  </div>
-
-  <div id="modalBackdrop" class="modal-backdrop">
-    <div class="modal">
-      <div class="pill" id="mPill"></div>
-      <h2 id="mName"></h2>
-      <div class="box" id="mLineage"></div>
-      <textarea id="mNote" placeholder="জন্মসাল, পেশা বা ব্যক্তিগত নোট লিখুন (ব্রাউজারে সেভ হবে)..."></textarea>
-      <div class="modal-actions">
-        <button class="btn-primary" id="saveNoteBtn">নোট সেভ করুন</button>
-        <button id="closeModalBtn">বন্ধ করুন</button>
+  <div class="workspace">
+    <div class="columns" id="columns"></div>
+    <aside class="profile-panel" id="profilePanel">
+      <div class="profile-top">
+        <div class="profile-photo" id="pAvatarPreview">ॐ</div>
+        <div>
+          <h2 id="pHeading">সদস্য নির্বাচন করুন</h2>
+          <p id="pGenText">প্রজন্ম ও বংশধারা</p>
+        </div>
       </div>
-    </div>
+
+      <div class="field">
+        <label>ছবি আপলোড করুন</label>
+        <input type="file" id="pPhotoInput" accept="image/*" />
+      </div>
+      <div class="field">
+        <label>পুরো নাম</label>
+        <input type="text" id="pFullName" placeholder="যেমন: সুদীপ্ত দাস" />
+      </div>
+      <div class="field">
+        <label>পেশা</label>
+        <input type="text" id="pOccupation" placeholder="যেমন: ইঞ্জিনিয়ার / শিক্ষক / ব্যবসায়ী" />
+      </div>
+      <div class="field">
+        <label>বউ / স্বামীর নাম</label>
+        <input type="text" id="pSpouse" placeholder="স্বামী বা স্ত্রীর নাম" />
+      </div>
+      <div class="field">
+        <label>মোবাইল নম্বর</label>
+        <input type="tel" id="pPhone" placeholder="01XXXXXXXXX" />
+      </div>
+      <div class="field">
+        <label>বর্তমান ঠিকানা</label>
+        <textarea id="pAddress" placeholder="গ্রাম/শহর, থানা, জেলা"></textarea>
+      </div>
+      <div class="field">
+        <label>ছেলে-মেয়ের নাম (কমা দিয়ে লিখুন — নতুন শাখা তৈরি হবে)</label>
+        <textarea id="pChildren" placeholder="যেমন: অনিক, অরিত্রা"></textarea>
+      </div>
+
+      <div class="save-row">
+        <button class="save-btn" id="saveProfileBtn">তথ্য ও ছবি সেভ করুন</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+      <div class="credit">Prepared by <span>Sudipta Das</span></div>
+    </aside>
   </div>
 
   <script>
-    const aCanvas = document.getElementById("auroraCanvas");
-    const aCtx = aCanvas.getContext("2d");
-    let aw = aCanvas.width = innerWidth, ah = aCanvas.height = innerHeight;
-    const particles = Array.from({ length: 55 }, () => ({
-      x: Math.random() * aw, y: Math.random() * ah,
-      r: Math.random() * 2.1 + 0.5, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-      a: Math.random() * 0.5 + 0.15
-    }));
-    function drawAurora() {
-      aCtx.clearRect(0, 0, aw, ah);
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0) p.x = aw; if (p.x > aw) p.x = 0;
-        if (p.y < 0) p.y = ah; if (p.y > ah) p.y = 0;
-        aCtx.beginPath(); aCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        aCtx.fillStyle = `rgba(247, 203, 107, ${p.a})`; aCtx.fill();
-      }
-      requestAnimationFrame(drawAurora);
-    }
-    drawAurora();
+    const STORAGE_KEY = "dasFamilyPortalV1";
 
-    let familyData = {
+    const DEFAULT_TREE = {
+      id: "root",
       name: "শ্রী রাম সেবক",
       relation: "আদি পুরুষ",
       children: [
         {
-          name: "ব্রজরাম",
-          relation: "ছেলে",
+          id: "n-brajaram", name: "ব্রজরাম", relation: "ছেলে",
           children: [
             {
-              name: "রাম মোহন",
-              relation: "ছেলে",
+              id: "n-rammohan", name: "রাম মোহন", relation: "ছেলে",
               children: [
                 {
-                  name: "ধনীরাম",
-                  relation: "ছেলে",
+                  id: "n-dhaniram", name: "ধনীরাম", relation: "ছেলে",
                   children: [
                     {
-                      name: "নবীন চন্দ্র",
-                      relation: "ছেলে",
+                      id: "n-nabin", name: "নবীন চন্দ্র", relation: "ছেলে",
                       children: [
                         {
-                          name: "ধীরেন্দ্র",
-                          relation: "ছেলে",
+                          id: "n-dhirendra", name: "ধীরেন্দ্র", relation: "ছেলে",
                           children: [
-                            { name: "খোকন", relation: "ছেলে" },
-                            { name: "১ম মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "২য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৩য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৪র্থ মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৫ম মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৬ষ্ঠ মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৭ম মেয়ে", relation: "মেয়ে", status: "unnamed" }
+                            { id: "n-khokon", name: "খোকন", relation: "ছেলে" },
+                            { id: "n-d-f1", name: "১ম মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f2", name: "২য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f3", name: "৩য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f4", name: "৪র্থ মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f5", name: "৫ম মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f6", name: "৬ষ্ঠ মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-d-f7", name: "৭ম মেয়ে", relation: "মেয়ে", unnamed: true }
                           ]
                         },
-                        { name: "হিরেন্দ্র", relation: "ছেলে" },
-                        { name: "মনীন্দ্র", relation: "ছেলে" }
+                        { id: "n-hirendra", name: "হিরেন্দ্র", relation: "ছেলে" },
+                        { id: "n-monindra", name: "মনীন্দ্র", relation: "ছেলে" }
                       ]
                     },
-                    {
-                      name: "অনঙ্গ",
-                      relation: "ছেলে",
-                      children: [
-                        { name: "১ মেয়ে", relation: "মেয়ে • নাম উল্লেখ নেই", status: "unnamed" }
-                      ]
-                    },
-                    {
-                      name: "সারদাচরণ",
-                      relation: "ছেলে",
-                      children: [
-                        { name: "শচীন্দ্র", relation: "ছেলে" }
-                      ]
-                    }
+                    { id: "n-ananga", name: "অনঙ্গ", relation: "ছেলে", children: [{ id: "n-a-f1", name: "১ মেয়ে", relation: "মেয়ে", unnamed: true }] },
+                    { id: "n-sarada", name: "সারদাচরণ", relation: "ছেলে", children: [{ id: "n-sachindra", name: "শচীন্দ্র", relation: "ছেলে" }] }
                   ]
                 }
               ]
             },
             {
-              name: "রামসুন্দর",
-              relation: "ছেলে",
+              id: "n-ramsundar", name: "রামসুন্দর", relation: "ছেলে",
               children: [
                 {
-                  name: "ঈশান চন্দ্র",
-                  relation: "ছেলে",
+                  id: "n-ishan", name: "ঈশান চন্দ্র", relation: "ছেলে",
                   children: [
                     {
-                      name: "শরৎ চন্দ্র",
-                      relation: "ছেলে",
+                      id: "n-sharat", name: "শরৎ চন্দ্র", relation: "ছেলে",
                       children: [
                         {
-                          name: "উপেন্দ্র",
-                          relation: "ছেলে",
+                          id: "n-upendra", name: "উপেন্দ্র", relation: "ছেলে",
                           children: [
-                            { name: "বাবুল", relation: "ছেলে" },
-                            { name: "১ম মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "২য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৩য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৪র্থ মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৫ম মেয়ে", relation: "মেয়ে", status: "unnamed" }
+                            { id: "n-babul", name: "বাবুল", relation: "ছেলে" },
+                            { id: "n-u-f1", name: "১ম মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-u-f2", name: "২য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-u-f3", name: "৩য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-u-f4", name: "৪র্থ মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-u-f5", name: "৫ম মেয়ে", relation: "মেয়ে", unnamed: true }
                           ]
                         },
-                        {
-                          name: "সুরেন্দ্র",
-                          relation: "ছেলে",
-                          children: [
-                            { name: "নীরোদ", relation: "ছেলে" }
-                          ]
-                        }
+                        { id: "n-surendra", name: "সুরেন্দ্র", relation: "ছেলে", children: [{ id: "n-nirod", name: "নীরোদ", relation: "ছেলে" }] }
                       ]
                     },
                     {
-                      name: "অবর্ণাচরণ",
-                      relation: "ছেলে",
+                      id: "n-abarna", name: "অবর্ণাচরণ", relation: "ছেলে",
                       children: [
                         {
-                          name: "রেবতী",
-                          relation: "সন্তান",
+                          id: "n-rebati", name: "রেবতী", relation: "সন্তান",
                           children: [
                             {
-                              name: "রাখাল",
-                              relation: "ছেলে",
+                              id: "n-rakhal", name: "রাখাল", relation: "ছেলে",
                               children: [
                                 {
-                                  name: "অপু",
-                                  relation: "ছেলে",
+                                  id: "n-apu", name: "অপু", relation: "ছেলে",
                                   children: [
-                                    { name: "সুদীপ্ত", relation: "ছেলে" },
-                                    { name: "অমৃতা", relation: "মেয়ে" }
+                                    { id: "n-sudipta", name: "সুদীপ্ত", relation: "ছেলে" },
+                                    { id: "n-amrita", name: "অমৃতা", relation: "মেয়ে" }
                                   ]
                                 },
+                                { id: "n-tapu", name: "তপু", relation: "ছেলে", children: [{ id: "n-pradipta", name: "প্রদীপ্ত", relation: "ছেলে" }] },
                                 {
-                                  name: "তপু",
-                                  relation: "ছেলে",
+                                  id: "n-kishor", name: "কিশোর", relation: "ছেলে",
                                   children: [
-                                    { name: "প্রদীপ্ত", relation: "ছেলে" }
-                                  ]
-                                },
-                                {
-                                  name: "কিশোর",
-                                  relation: "ছেলে",
-                                  children: [
-                                    { name: "উদ্ভাসিতা", relation: "মেয়ে" },
-                                    { name: "অর্জোয়িতা", relation: "মেয়ে" }
+                                    { id: "n-udbhasita", name: "উদ্ভাসিতা", relation: "মেয়ে" },
+                                    { id: "n-arjoyita", name: "অর্জোয়িতা", relation: "মেয়ে" }
                                   ]
                                 }
                               ]
                             },
                             {
-                              name: "দয়াল",
-                              relation: "ছেলে",
+                              id: "n-dayal", name: "দয়াল", relation: "ছেলে",
                               children: [
                                 {
-                                  name: "বিনোদ",
-                                  relation: "ছেলে",
+                                  id: "n-binod", name: "বিনোদ", relation: "ছেলে",
                                   children: [
-                                    { name: "১ম ছেলে", relation: "ছেলে • নাম উল্লেখ নেই", status: "unnamed" },
-                                    { name: "২য় ছেলে", relation: "ছেলে • নাম উল্লেখ নেই", status: "unnamed" }
+                                    { id: "n-b-m1", name: "১ম ছেলে", relation: "ছেলে", unnamed: true },
+                                    { id: "n-b-m2", name: "২য় ছেলে", relation: "ছেলে", unnamed: true }
                                   ]
                                 },
-                                { name: "মিতা", relation: "মেয়ে" },
-                                { name: "রিতা", relation: "মেয়ে" },
-                                { name: "রুমা", relation: "মেয়ে" }
+                                { id: "n-mita", name: "মিতা", relation: "মেয়ে" },
+                                { id: "n-rita", name: "রিতা", relation: "মেয়ে" },
+                                { id: "n-ruma", name: "রুমা", relation: "মেয়ে" }
                               ]
                             },
-                            { name: "নেপাল", relation: "ছেলে • পরবর্তী তথ্য নেই" },
+                            { id: "n-nepal", name: "নেপাল", relation: "ছেলে" },
                             {
-                              name: "গোপাল",
-                              relation: "ছেলে",
+                              id: "n-gopal", name: "গোপাল", relation: "ছেলে",
                               children: [
-                                { name: "নিশান", relation: "ছেলে" },
-                                { name: "নিশি", relation: "মেয়ে" }
+                                { id: "n-nishan", name: "নিশান", relation: "ছেলে" },
+                                { id: "n-nishi", name: "নিশি", relation: "মেয়ে" }
                               ]
                             },
-                            { name: "শিপ্রা", relation: "মেয়ে • পরবর্তী তথ্য নেই" },
-                            { name: "গৌরী", relation: "মেয়ে • পরবর্তী তথ্য নেই" }
+                            { id: "n-shipra-gauri", name: "শিপ্রা, গৌরী", relation: "মেয়ে" }
                           ]
                         }
                       ]
                     },
                     {
-                      name: "সূর্য",
-                      relation: "ছেলে",
+                      id: "n-surya", name: "সূর্য", relation: "ছেলে",
                       children: [
-                        { name: "মন্টু", relation: "ছেলে" },
-                        { name: "স্বর্ণ", relation: "সন্তান" }
+                        { id: "n-montu", name: "মন্টু", relation: "ছেলে" },
+                        { id: "n-swarna", name: "স্বর্ণ", relation: "সন্তান" }
                       ]
                     },
                     {
-                      name: "নগেন্দ্র",
-                      relation: "ছেলে",
+                      id: "n-nagendra", name: "নগেন্দ্র", relation: "ছেলে",
                       children: [
                         {
-                          name: "ভজন",
-                          relation: "ছেলে",
+                          id: "n-bhajan", name: "ভজন", relation: "ছেলে",
                           children: [
-                            { name: "দেবাশীষ", relation: "ছেলে" },
-                            { name: "শুভাশীষ", relation: "ছেলে" },
-                            { name: "১ম মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "২য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৩য় মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৪র্থ মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "৫ম মেয়ে", relation: "মেয়ে", status: "unnamed" }
+                            { id: "n-debashish", name: "দেবাশীষ", relation: "ছেলে" },
+                            { id: "n-shubhashish", name: "শুভাশীষ", relation: "ছেলে" },
+                            { id: "n-bh-f1", name: "১ম মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-bh-f2", name: "২য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-bh-f3", name: "৩য় মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-bh-f4", name: "৪র্থ মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-bh-f5", name: "৫ম মেয়ে", relation: "মেয়ে", unnamed: true }
+                          ]
+                        },
+                        { id: "n-pujan", name: "পূজন", relation: "ছেলে", children: [{ id: "n-happy", name: "হ্যাপী", relation: "মেয়ে" }] },
+                        {
+                          id: "n-sukumar", name: "সুকুমার", relation: "ছেলে",
+                          children: [
+                            { id: "n-sukanta", name: "সুকান্ত", relation: "ছেলে" },
+                            { id: "n-sumon", name: "সুমন", relation: "ছেলে" },
+                            { id: "n-su-f1", name: "১ম মেয়ে", relation: "মেয়ে", unnamed: true },
+                            { id: "n-su-f2", name: "২য় মেয়ে", relation: "মেয়ে", unnamed: true }
                           ]
                         },
                         {
-                          name: "পূজন",
-                          relation: "ছেলে",
+                          id: "n-basudeb", name: "বাসুদেব", relation: "ছেলে",
                           children: [
-                            { name: "হ্যাপী", relation: "মেয়ে" }
-                          ]
-                        },
-                        {
-                          name: "সুকুমার",
-                          relation: "ছেলে",
-                          children: [
-                            { name: "সুকান্ত", relation: "ছেলে" },
-                            { name: "সুমন", relation: "ছেলে" },
-                            { name: "১ম মেয়ে", relation: "মেয়ে", status: "unnamed" },
-                            { name: "২য় মেয়ে", relation: "মেয়ে", status: "unnamed" }
-                          ]
-                        },
-                        {
-                          name: "বাসুদেব",
-                          relation: "ছেলে",
-                          children: [
-                            { name: "সূচনা", relation: "মেয়ে" },
-                            { name: "ইতি", relation: "মেয়ে" },
-                            { name: "বীথি", relation: "মেয়ে" }
+                            { id: "n-suchana", name: "সুচনা", relation: "মেয়ে" },
+                            { id: "n-iti", name: "ইতি", relation: "মেয়ে" },
+                            { id: "n-bithi", name: "বীথি", relation: "মেয়ে" }
                           ]
                         }
                       ]
@@ -496,236 +380,181 @@
             }
           ]
         },
-        { name: "অযোধ্যারাম", relation: "ছেলে" }
+        { id: "n-ayodhya", name: "অযোধ্যারাম", relation: "ছেলে" }
       ]
     };
 
-    const CARD_W = 222, CARD_H = 94;
-    const svg = d3.select("#canvas");
-    const g = svg.append("g");
-    const zoom = d3.zoom().scaleExtent([0.15, 2.2]).on("zoom", (e) => {
-      g.attr("transform", e.transform);
-      renderMinimap(e.transform);
+    let treeData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(DEFAULT_TREE);
+    let selectedPath = [treeData];
+    let pendingPhotoBase64 = null;
+
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData)); }
+
+    function avatarHtml(node, sizeClass = "avatar") {
+      if (node.photo) return `<img class="${sizeClass}" src="${node.photo}" alt="${node.name}" />`;
+      const initial = (node.name || "ॐ").trim()[0];
+      return `<div class="${sizeClass}">${initial}</div>`;
+    }
+
+    function renderPathBar() {
+      const bar = document.getElementById("pathBar");
+      bar.innerHTML = `<span style="color:var(--muted)">বংশধারা:</span> ` + selectedPath.map((n, idx) =>
+        `<span class="crumb" data-idx="${idx}">${n.fullName || n.name}</span>`
+      ).join(" › ");
+      bar.querySelectorAll(".crumb").forEach(el => {
+        el.onclick = () => {
+          selectedPath = selectedPath.slice(0, Number(el.dataset.idx) + 1);
+          renderAll();
+        };
+      });
+    }
+
+    function renderColumns(filterQuery = "") {
+      const wrap = document.getElementById("columns");
+      wrap.innerHTML = "";
+      const q = filterQuery.trim().toLowerCase();
+
+      const levels = [treeData];
+      for (let i = 0; i < selectedPath.length; i++) {
+        const kids = selectedPath[i].children || [];
+        if (kids.length) levels.push(kids);
+      }
+
+      // Root column + child columns
+      const colLists = [
+        { gen: 1, items: [treeData] },
+        ...selectedPath.slice(0, -1).map((n, i) => ({ gen: i + 2, items: n.children || [] }))
+      ];
+      const last = selectedPath[selectedPath.length - 1];
+      if (last?.children?.length) {
+        colLists.push({ gen: selectedPath.length + 1, items: last.children });
+      }
+
+      colLists.forEach((col, colIdx) => {
+        const items = q
+          ? col.items.filter(m => (m.fullName || m.name).toLowerCase().includes(q))
+          : col.items;
+        const colEl = document.createElement("div");
+        colEl.className = "col";
+        colEl.innerHTML = `<div class="col-title"><span>প্রজন্ম ${col.gen}</span><span>${items.length} জন</span></div>`;
+
+        items.forEach(node => {
+          const isSelected = selectedPath[colIdx]?.id === node.id;
+          const isFemale = (node.relation || "").includes("মেয়ে");
+          const itemEl = document.createElement("div");
+          itemEl.className = `member-item ${isSelected ? "active" : ""} ${isFemale ? "female" : ""} ${node.unnamed ? "unnamed" : ""}`;
+          itemEl.innerHTML = `
+            ${avatarHtml(node)}
+            <div class="item-meta">
+              <div class="item-name">${node.fullName || node.name}</div>
+              <div class="item-sub">${node.occupation || node.relation || ""}${node.phone ? " • " + node.phone : ""}</div>
+            </div>
+            <div class="arrow">${(node.children && node.children.length) ? "›" : "•"}</div>
+          `;
+          itemEl.onclick = () => {
+            selectedPath = selectedPath.slice(0, colIdx);
+            selectedPath.push(node);
+            pendingPhotoBase64 = node.photo || null;
+            renderAll(document.getElementById("searchInput").value);
+          };
+          colEl.appendChild(itemEl);
+        });
+        wrap.appendChild(colEl);
+      });
+    }
+
+    function renderProfile() {
+      const node = selectedPath[selectedPath.length - 1];
+      if (!node) return;
+      const preview = document.getElementById("pAvatarPreview");
+      if (node.photo) {
+        preview.outerHTML = `<img class="profile-photo" id="pAvatarPreview" src="${node.photo}" alt="${node.name}" />`;
+      } else {
+        preview.outerHTML = `<div class="profile-photo" id="pAvatarPreview">${(node.name || "ॐ")[0]}</div>`;
+      }
+      document.getElementById("pHeading").textContent = node.fullName || node.name;
+      document.getElementById("pGenText").textContent = `প্রজন্ম ${selectedPath.length} • ${node.relation || "সদস্য"}`;
+      document.getElementById("pFullName").value = node.fullName || node.name;
+      document.getElementById("pOccupation").value = node.occupation || "";
+      document.getElementById("pSpouse").value = node.spouse || "";
+      document.getElementById("pPhone").value = node.phone || "";
+      document.getElementById("pAddress").value = node.address || "";
+      document.getElementById("pChildren").value = (node.children || []).map(c => c.fullName || c.name).join(", ");
+      document.getElementById("pPhotoInput").value = "";
+      pendingPhotoBase64 = node.photo || null;
+    }
+
+    function renderAll(q = "") {
+      renderPathBar();
+      renderColumns(q);
+      renderProfile();
+    }
+
+    document.getElementById("pPhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingPhotoBase64 = reader.result; };
+      reader.readAsDataURL(file);
     });
-    svg.call(zoom);
 
-    const treeLayout = d3.tree().nodeSize([256, 176]);
-    let root, selectedNode = null, matchIndex = 0, matches = [];
-    let notesMap = JSON.parse(localStorage.getItem("dasFamilyNotes") || "{}");
+    document.getElementById("saveProfileBtn").onclick = () => {
+      const node = selectedPath[selectedPath.length - 1];
+      if (!node) return;
+      const fullName = document.getElementById("pFullName").value.trim() || node.name;
+      node.fullName = fullName;
+      node.name = fullName;
+      node.occupation = document.getElementById("pOccupation").value.trim();
+      node.spouse = document.getElementById("pSpouse").value.trim();
+      node.phone = document.getElementById("pPhone").value.trim();
+      node.address = document.getElementById("pAddress").value.trim();
+      if (pendingPhotoBase64) node.photo = pendingPhotoBase64;
 
-    function assignUniqueIds(node, path = "0") {
-      node.uid = path;
-      const kids = node.children || node._children || [];
-      kids.forEach((c, i) => assignUniqueIds(c, `${path}-${i}`));
-    }
-
-    function initTree(data) {
-      root = d3.hierarchy(data);
-      assignUniqueIds(root);
-      root.x0 = 0; root.y0 = 0;
-      collapseDeep(root, 1);
-      update(root);
-      centerOn(root, 1.0);
-    }
-
-    function collapseDeep(node, maxDepth) {
-      if (node.depth >= maxDepth && node.children) {
-        node._children = node.children;
-        node._children.forEach(c => collapseDeep(c, maxDepth));
-        node.children = null;
-      } else if (node.children) node.children.forEach(c => collapseDeep(c, maxDepth));
-    }
-
-    function expandAll(node) {
-      if (node._children) { node.children = node._children; node._children = null; }
-      if (node.children) node.children.forEach(expandAll);
-    }
-
-    function centerOn(d, scale = 1) {
-      const t = d3.zoomIdentity
-        .translate(innerWidth / 2 - d.x * scale, Math.max(165, innerHeight * 0.30) - d.y * scale)
-        .scale(scale);
-      svg.transition().duration(600).ease(d3.easeCubicOut).call(zoom.transform, t);
-    }
-
-    function setBreadcrumb(d) {
-      const chain = d.ancestors().reverse().map(a => a.data.name).join(" → ");
-      document.getElementById("breadcrumb").innerHTML = `বংশধারা: <strong>${chain}</strong>`;
-    }
-
-    function update(source, query = "") {
-      const duration = 450;
-      const treeData = treeLayout(root);
-      const nodes = treeData.descendants();
-      const links = treeData.links();
-
-      const link = g.selectAll("path.link").data(links, d => d.target.uid);
-      const linkEnter = link.enter().append("path").attr("class", "link")
-        .attr("d", () => diagonal({ x: source.x0, y: source.y0 }, { x: source.x0, y: source.y0 }));
-      link.merge(linkEnter).transition().duration(duration).ease(d3.easeCubicOut)
-        .attr("d", d => diagonal(d.source, d.target));
-      link.exit().transition().duration(duration).ease(d3.easeCubicIn)
-        .attr("d", () => diagonal({ x: source.x, y: source.y }, { x: source.x, y: source.y })).remove();
-
-      const node = g.selectAll("g.node").data(nodes, d => d.uid);
-      const nodeEnter = node.enter().append("g").attr("class", "node")
-        .attr("transform", `translate(${source.x0},${source.y0})`).style("opacity", 0);
-
-      nodeEnter.append("foreignObject")
-        .attr("x", -CARD_W / 2).attr("y", -CARD_H / 2)
-        .attr("width", CARD_W).attr("height", CARD_H + 18)
-        .html(d => {
-          const kids = (d.children?.length || 0) + (d._children?.length || 0);
-          const isOpen = !!d.children;
-          const isFemale = (d.data.relation || "").includes("মেয়ে");
-          const isUnclear = !!d.data.status;
-          const hasNote = !!notesMap[d.uid];
-          return `
-            <div class="card-wrap">
-              <div class="member-card ${d.depth === 0 ? "is-root" : ""} ${isFemale ? "is-female" : ""} ${isUnclear ? "is-unclear" : ""}">
-                <div class="pill-row">
-                  <span class="pill">প্রজন্ম ${d.depth + 1}</span>
-                  <span class="pill ${isFemale ? "rel-female" : ""} ${isUnclear ? "rel-unclear" : ""}">${(d.data.relation || "").split(" • ")[0]}</span>
-                </div>
-                <div class="member-name">${d.data.name}</div>
-                <div class="member-sub">${kids ? `শাখা: ${kids} • ${isOpen ? "বন্ধ" : "খুলুন"}` : (hasNote ? "📝 নোট আছে" : "তথ্য: ডান-ক্লিক")}</div>
-                ${kids ? `<div class="toggle-badge">${isOpen ? "−" : "+"}</div>` : ""}
-              </div>
-            </div>`;
-        })
-        .on("click", (event, d) => {
-          event.stopPropagation();
-          selectedNode = d;
-          setBreadcrumb(d);
-          if (d.children || d._children) {
-            d.children = d.children ? null : d._children;
-            update(d, document.getElementById("searchInput").value.trim());
-            if (d.children) centerOn(d, 0.92);
-          } else {
-            openModal(d);
-          }
-          renderMinimap(d3.zoomTransform(svg.node()));
-        })
-        .on("contextmenu", (event, d) => { event.preventDefault(); openModal(d); });
-
-      const nodeUpdate = node.merge(nodeEnter);
-      nodeUpdate.transition().duration(duration).ease(d3.easeCubicOut)
-        .attr("transform", d => `translate(${d.x},${d.y})`).style("opacity", 1);
-
-      nodeUpdate.select("foreignObject").each(function(d) {
-        const card = this.querySelector(".member-card");
-        const sub = this.querySelector(".member-sub");
-        const badge = this.querySelector(".toggle-badge");
-        const kids = (d.children?.length || 0) + (d._children?.length || 0);
-        const isMatch = query && d.data.name.toLowerCase().includes(query.toLowerCase());
-        card.classList.toggle("is-match", !!isMatch);
-        card.classList.toggle("is-selected", selectedNode?.uid === d.uid);
-        if (kids > 0) {
-          sub.textContent = `শাখা: ${kids} • ${d.children ? "বন্ধ" : "খুলুন"}`;
-          if (badge) badge.textContent = d.children ? "−" : "+";
-        }
+      const typedKids = document.getElementById("pChildren").value
+        .split(",").map(s => s.trim()).filter(Boolean);
+      const existing = node.children || [];
+      node.children = typedKids.map((kidName, i) => {
+        const match = existing[i];
+        if (match && (match.fullName || match.name) === kidName) return match;
+        return { id: `${node.id}-k-${Date.now()}-${i}`, name: kidName, relation: "সন্তান" };
       });
 
-      node.exit().transition().duration(duration).ease(d3.easeCubicIn)
-        .attr("transform", `translate(${source.x},${source.y})`).style("opacity", 0).remove();
-
-      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
-      renderMinimap(d3.zoomTransform(svg.node()));
-    }
-
-    function diagonal(s, d) {
-      const sy = s.y + CARD_H / 2 + 2, dy = d.y - CARD_H / 2 + 4, mid = (sy + dy) / 2;
-      return `M ${s.x} ${sy} C ${s.x} ${mid}, ${d.x} ${mid}, ${d.x} ${dy}`;
-    }
-
-    function openModal(d) {
-      selectedNode = d;
-      setBreadcrumb(d);
-      document.getElementById("mPill").textContent = `প্রজন্ম #${d.depth + 1} • ${d.data.relation || ""}`;
-      document.getElementById("mName").textContent = d.data.name;
-      document.getElementById("mLineage").textContent = `বংশধারা: ${d.ancestors().reverse().map(a => a.data.name).join(" → ")}`;
-      document.getElementById("mNote").value = notesMap[d.uid] || "";
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    document.getElementById("saveNoteBtn").onclick = () => {
-      if (!selectedNode) return;
-      notesMap[selectedNode.uid] = document.getElementById("mNote").value.trim();
-      localStorage.setItem("dasFamilyNotes", JSON.stringify(notesMap));
-      document.getElementById("modalBackdrop").classList.remove("open");
-      update(root, document.getElementById("searchInput").value.trim());
+      persist();
+      renderAll(document.getElementById("searchInput").value);
+      const msg = document.getElementById("statusMsg");
+      msg.textContent = "তথ্য ও ছবি সেভ হয়েছে!";
+      setTimeout(() => (msg.textContent = ""), 2500);
     };
-    document.getElementById("closeModalBtn").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
 
-    const mm = document.getElementById("minimap"), mmCtx = mm.getContext("2d");
-    function renderMinimap(transform) {
-      if (!root) return;
-      const nodes = root.descendants();
-      const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
-      const minX = Math.min(...xs) - 140, maxX = Math.max(...xs) + 140;
-      const minY = Math.min(...ys) - 80, maxY = Math.max(...ys) + 80;
-      const scale = Math.min(mm.width / (maxX - minX || 1), mm.height / (maxY - minY || 1));
-      mmCtx.clearRect(0, 0, mm.width, mm.height);
-      mmCtx.fillStyle = "#f7cb6b";
-      nodes.forEach(n => mmCtx.fillRect((n.x - minX) * scale - 2, (n.y - minY) * scale - 1.5, 4, 3));
-      const vx = (-transform.x / transform.k - minX) * scale, vy = (-transform.y / transform.k - minY) * scale;
-      const vw = (innerWidth / transform.k) * scale, vh = (innerHeight / transform.k) * scale;
-      mmCtx.strokeStyle = "#38bdf8"; mmCtx.lineWidth = 1.4; mmCtx.strokeRect(vx, vy, vw, vh);
-    }
-
-    document.getElementById("expandAllBtn").onclick = () => { expandAll(root); update(root, document.getElementById("searchInput").value.trim()); centerOn(root, 0.25); };
-    document.getElementById("collapseBtn").onclick = () => { collapseDeep(root, 1); update(root, document.getElementById("searchInput").value.trim()); centerOn(root, 1.0); };
-    document.getElementById("resetBtn").onclick = () => centerOn(selectedNode || root, 1.0);
-    document.getElementById("zoomInBtn").onclick = () => svg.transition().duration(260).call(zoom.scaleBy, 1.25);
-    document.getElementById("zoomOutBtn").onclick = () => svg.transition().duration(260).call(zoom.scaleBy, 0.8);
-
-    const searchInput = document.getElementById("searchInput");
-    const matchBadge = document.getElementById("matchBadge");
-    searchInput.addEventListener("input", (e) => {
-      const q = e.target.value.trim();
-      if (!q) { matches = []; matchBadge.classList.remove("show"); update(root, ""); return; }
-      expandAll(root);
-      update(root, q);
-      matches = root.descendants().filter(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
-      matchIndex = 0;
-      if (matches.length) {
-        matchBadge.textContent = `${matches.length}টি মিল (Enter: পরেরটি)`;
-        matchBadge.classList.add("show");
-        selectedNode = matches[0]; setBreadcrumb(selectedNode); centerOn(selectedNode, 1.0); update(root, q);
-      } else {
-        matchBadge.textContent = "পাওয়া যায়নি"; matchBadge.classList.add("show");
-      }
-    });
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && matches.length) {
-        matchIndex = (matchIndex + 1) % matches.length;
-        selectedNode = matches[matchIndex]; setBreadcrumb(selectedNode); centerOn(selectedNode, 1.0);
-        update(root, searchInput.value.trim());
-      }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      renderColumns(e.target.value);
     });
 
-    document.getElementById("exportJsonBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(familyData, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "das-family-tree.json"; a.click();
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "das-family-portal-backup.json";
+      a.click();
     };
-    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
       const file = e.target.files[0]; if (!file) return;
-      familyData = JSON.parse(await file.text()); initTree(familyData);
+      treeData = JSON.parse(await file.text());
+      selectedPath = [treeData];
+      persist();
+      renderAll();
     });
-    document.getElementById("exportPngBtn").onclick = () => {
-      const xml = new XMLSerializer().serializeToString(svg.node().cloneNode(true));
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas"); c.width = innerWidth; c.height = innerHeight;
-        const ctx = c.getContext("2d"); ctx.fillStyle = "#070f24"; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0);
-        const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "das-family-tree.png"; a.click();
-      };
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+
+    document.getElementById("resetDataBtn").onclick = () => {
+      if (!confirm("সব সেভ করা ছবি ও তথ্য মুছে মূল ছকে ফিরবেন?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      treeData = structuredClone(DEFAULT_TREE);
+      selectedPath = [treeData];
+      renderAll();
     };
 
-    addEventListener("resize", () => { aw = aCanvas.width = innerWidth; ah = aCanvas.height = innerHeight; });
-    initTree(familyData);
+    renderAll();
   </script>
 </body>
 </html>
