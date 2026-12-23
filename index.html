@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1630" />
-  <title>বংশানুক্রম পোর্টাল v2 | Das Family Heritage</title>
+  <title>বংশানুক্রম পোর্টাল | Das Family Heritage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050a16; --panel: rgba(14, 25, 51, 0.88); --panel-2: rgba(23, 40, 80, 0.94);
+      --bg: #050a16; --panel: rgba(14, 25, 51, 0.9); --panel-2: rgba(23, 40, 80, 0.95);
       --gold: #f6c968; --gold-2: #d6982b; --gold-soft: rgba(246, 201, 104, 0.28);
       --text: #f8fafc; --muted: #a8b9d8; --card: linear-gradient(155deg, #fffdf8 0%, #f6ecda 100%);
       --ink: #111b2e; --rose: #fb7185; --amber: #f59e0b; --ok: #10b981; --err: #f87171;
@@ -26,7 +26,7 @@
     header {
       position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 10px;
       align-items: center; justify-content: space-between; padding: 12px 18px;
-      background: rgba(7,14,30,0.9); backdrop-filter: blur(16px); border-bottom: 1px solid var(--gold-soft);
+      background: rgba(7,14,30,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--gold-soft);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .om {
@@ -36,16 +36,16 @@
     .brand h1 { font-family: 'Tiro Bangla', serif; font-size: 20px; color: var(--gold); line-height: 1.1; }
     .brand p { font-size: 11.5px; color: var(--muted); }
     .nav-tabs { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-    .tab-btn, .action-btn {
+    .tab-btn, .action-btn, a.link-btn {
       padding: 7px 12px; border-radius: 999px; border: 1px solid var(--gold-soft);
       background: rgba(246,201,104,0.12); color: var(--gold); font-family: inherit;
-      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
-    .tab-btn.active, .tab-btn:hover, .action-btn:hover {
+    .tab-btn.active, .tab-btn:hover, .action-btn:hover, a.link-btn:hover {
       background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #091022;
     }
     .badge-count { background: var(--rose); color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; margin-left: 4px; }
-    main { padding: 16px 18px 40px; }
+    main { padding: 16px 18px 24px; }
     .section { display: none; }
     .section.active { display: block; animation: fadeIn 0.28s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -120,8 +120,28 @@
       border: 1.5px solid var(--gold); text-align: center;
     }
     .quote-card h3 { font-family: 'Tiro Bangla', serif; font-size: 24px; color: var(--gold); }
-    .credit { text-align: center; margin-top: 26px; font-size: 12px; color: var(--muted); }
-    .credit span { color: var(--gold); font-weight: 700; }
+
+    /* Full Arrow Tree (Indented / Connector Tree) */
+    .arrow-tree-wrap { background: var(--panel); border: 1px solid var(--gold-soft); border-radius: 20px; padding: 18px; overflow: auto; }
+    .arrow-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .tree-node { margin-left: 22px; border-left: 2px solid rgba(246,201,104,0.45); padding-left: 14px; margin-top: 8px; position: relative; }
+    .tree-node.root-node { margin-left: 0; border-left: none; padding-left: 0; }
+    .tree-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px;
+      background: var(--card); color: var(--ink); border: 1.5px solid #e2b85b; font-weight: 600; cursor: pointer;
+    }
+    .tree-chip .arrow-tag { color: #b45309; font-weight: 700; }
+
+    /* Footer */
+    footer {
+      margin: 28px 18px 22px; padding: 18px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--gold-soft); text-align: center;
+    }
+    .creator-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; }
+    .note-box {
+      font-size: 13px; color: #fde68a; background: rgba(246,201,104,0.1);
+      border: 1px dashed rgba(246,201,104,0.4); border-radius: 12px; padding: 10px 14px; display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -129,17 +149,17 @@
     <div class="brand">
       <div class="om">ॐ</div>
       <div>
-        <h1>বংশানুক্রম পোর্টাল (v2)</h1>
-        <p>ড্রিল-ডাউন ট্রি • ডিটেইলস • গ্যালারি • অ্যাডমিন অনুমোদন</p>
+        <h1>বংশানুক্রম পোর্টাল</h1>
+        <p>ড্রিল-ডাউন ট্রি • ফুল অ্যারো ট্রি • ডিটেইলস • অ্যাডমিন লকড অনুমোদন</p>
       </div>
     </div>
     <div class="nav-tabs">
       <button class="tab-btn active" data-sec="treeSec">বংশানুক্রম ট্রি</button>
+      <button class="tab-btn" data-sec="arrowTreeSec">ফুল অ্যারো ট্রি (→)</button>
       <button class="tab-btn" data-sec="detailsSec">সদস্যদের ডিটেইলস</button>
       <button class="tab-btn" data-sec="gallerySec">ফ্যামিলি ছবি</button>
       <button class="tab-btn" data-sec="approvalSec">অ্যাডমিন অনুমোদন <span class="badge-count" id="pendingBadge">0</span></button>
       <button class="action-btn" id="installAppBtn">অ্যাপ ইনস্টল</button>
-      <button class="tab-btn" id="resetLocalBtn" title="ভাঙা ক্যাশ/ডেটা রিসেট">রিসেট</button>
     </div>
   </header>
 
@@ -153,7 +173,7 @@
             <div id="pAvatarSlot"></div>
             <div>
               <h2 id="pHeading">সদস্য নির্বাচন করুন</h2>
-              <p id="pGenText" style="font-size:12px;color:var(--muted);">অ্যাডমিন অনুমোদনের পর লাইভে যুক্ত হবে</p>
+              <p id="pGenText" style="font-size:12px;color:var(--muted);">শুধুমাত্র অ্যাডমিন অনুমোদনের পর লাইভে যুক্ত হবে (ইউজার ডিলিট করতে পারবে না)</p>
             </div>
           </div>
           <div class="field"><label>সদস্যের ছবি আপলোড</label><input type="file" id="pPhotoInput" accept="image/*" /></div>
@@ -179,6 +199,17 @@
       </div>
     </section>
 
+    <section class="section" id="arrowTreeSec">
+      <div class="arrow-tree-wrap">
+        <div class="arrow-controls">
+          <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);margin-right:auto;">সম্পূর্ণ বংশানুক্রম (কে কার সন্তান →)</h2>
+          <button class="tab-btn" id="expandArrowBtn">সব শাখা খুলুন</button>
+          <button class="tab-btn" id="collapseArrowBtn">সংকুচিত করুন</button>
+        </div>
+        <div id="arrowTreeContainer"></div>
+      </div>
+    </section>
+
     <section class="section" id="detailsSec">
       <div class="field" style="max-width:360px;"><input type="search" id="detailsSearch" placeholder="নাম, পেশা বা ঠিকানা দিয়ে খুঁজুন..." /></div>
       <div class="grid-cards" id="detailsGrid"></div>
@@ -197,21 +228,37 @@
     </section>
 
     <section class="section" id="approvalSec">
-      <div class="panel" style="margin-bottom:14px;">
-        <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);">অ্যাডমিন অনুমোদন প্যানেল</h2>
-        <p style="font-size:13px;color:var(--muted);">Approve করলে ট্রি আপডেট হবে এবং কৃতজ্ঞতা বার্তা ও উদ্ধৃতি তৈরি হবে।</p>
+      <div class="panel" style="margin-bottom:14px;" id="adminAuthBox">
+        <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);margin-bottom:6px;">অ্যাডমিন অনুমোদন প্যানেল (শুধুমাত্র Sudipta Das)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">অনুমোদন দেওয়ার জন্য অ্যাডমিন PIN দিন (ডিফল্ট: <code>2026</code>)।</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input type="password" id="adminPinInput" placeholder="Admin PIN লিখুন" style="padding:8px 12px;border-radius:10px;border:1px solid var(--gold-soft);background:#070e1f;color:#fff;" />
+          <button class="action-btn" id="adminLoginBtn">অ্যাডমিন লগইন</button>
+          <button class="tab-btn" id="adminLogoutBtn" style="display:none;">লগআউট</button>
+        </div>
+        <div class="msg" id="adminAuthMsg"></div>
       </div>
       <div id="pendingList"></div>
       <div id="greetingBox"></div>
     </section>
-
-    <div class="credit">Prepared by <span>Sudipta Das</span></div>
   </main>
 
+  <footer>
+    <div class="creator-row">
+      <span style="color:var(--gold);font-weight:700;">Created by Sudipta Das</span>
+      <a class="link-btn" href="https://wa.me/8801580485253" target="_blank" rel="noopener">WhatsApp: 01580485253</a>
+      <a class="link-btn" href="https://www.facebook.com/shudipta.shudipta.3" target="_blank" rel="noopener">Facebook Profile</a>
+    </div>
+    <div class="note-box">
+      <strong>Note:</strong> কোনো তথ্য যুক্ত করতে ব্যর্থ হলে অ্যাডমিন <strong>Sudipta Das</strong>-এর সাথে যোগাযোগ করুন।
+    </div>
+  </footer>
+
   <script>
-    const TREE_KEY = "dasFamilyApprovedTreeV2";
-    const PENDING_KEY = "dasFamilyPendingQueueV2";
-    const GALLERY_KEY = "dasFamilyGalleryV2";
+    const ADMIN_PIN = "2026";
+    const TREE_KEY = "dasFamilyApprovedTreeV3";
+    const PENDING_KEY = "dasFamilyPendingQueueV3";
+    const GALLERY_KEY = "dasFamilyGalleryV3";
     const QUOTES = [
       "“শিকড় যত গভীর হয়, বংশের ছায়া ততই শীতল ও বিস্তৃত হয়।”",
       "“ইতিহাস কেবল অতীত নয়; প্রতিটি প্রজন্মের ভালোবাসায় তা বেঁচে থাকে।”",
@@ -292,15 +339,14 @@
       ]
     };
 
-    const clone = (obj) => JSON.parse(JSON.stringify(obj));
-    function safeLoad(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; }
-      catch { return fallback; }
-    }
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const safeLoad = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || "null") || f; } catch { return f; } };
 
     let approvedTree = safeLoad(TREE_KEY, clone(DEFAULT_TREE));
     let pendingQueue = safeLoad(PENDING_KEY, []);
     let galleryList = safeLoad(GALLERY_KEY, []);
+    let isAdminLoggedIn = sessionStorage.getItem("dasAdminAuth") === "1";
+
     let selectedPath = [approvedTree];
     let draftPhoto = null, draftSpousePhoto = null, draftKidsRows = [];
 
@@ -312,72 +358,65 @@
         document.getElementById("pendingBadge").textContent = pendingQueue.length;
         return true;
       } catch {
-        if (msgEl) { msgEl.textContent = "ব্রাউজারের স্টোরেজ ভরে গেছে—ছোট সাইজের ছবি দিন।"; msgEl.classList.add("err"); }
+        if (msgEl) { msgEl.textContent = "স্টোরেজ সীমা ছাড়িয়ে গেছে—ছোট ছবি দিন।"; msgEl.classList.add("err"); }
         return false;
       }
     }
 
     function compressImage(file, cb) {
-      const reader = new FileReader();
-      reader.onload = () => {
+      const r = new FileReader();
+      r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const max = 480;
-          const ratio = Math.min(1, max / Math.max(img.width, img.height));
+          const max = 460, ratio = Math.min(1, max / Math.max(img.width, img.height));
           const c = document.createElement("canvas");
           c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL("image/jpeg", 0.78));
+          cb(c.toDataURL("image/jpeg", 0.76));
         };
-        img.src = reader.result;
+        img.src = r.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(file);
     }
 
-    function findNodeById(node, id) {
-      if (node.id === id) return node;
-      for (const c of (node.children || [])) { const f = findNodeById(c, id); if (f) return f; }
+    const avatarEl = (src, name, cls = "avatar") =>
+      src ? `<img class="${cls}" src="${src}" alt="${name}" />` : `<div class="${cls}">${(name || "ॐ").trim()[0]}</div>`;
+
+    const findNodeById = (n, id) => {
+      if (n.id === id) return n;
+      for (const c of (n.children || [])) { const f = findNodeById(c, id); if (f) return f; }
       return null;
-    }
+    };
 
-    function avatarEl(src, name, cls = "avatar") {
-      return src ? `<img class="${cls}" src="${src}" alt="${name}" />` : `<div class="${cls}">${(name || "ॐ").trim()[0]}</div>`;
-    }
-
+    // Navigation
     document.querySelectorAll(".tab-btn[data-sec]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn[data-sec]").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.sec).classList.add("active");
+        if (btn.dataset.sec === "arrowTreeSec") renderArrowTree(true);
         if (btn.dataset.sec === "detailsSec") renderDetails();
         if (btn.dataset.sec === "gallerySec") renderGallery();
         if (btn.dataset.sec === "approvalSec") renderApprovals();
       };
     });
 
+    // Install App
     let deferredPrompt = null;
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
     document.getElementById("installAppBtn").onclick = async () => {
       if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else alert("ব্রাউজারের মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' নির্বাচন করুন।");
+      else alert("ব্রাউজারের মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' চাপুন।");
     };
 
-    document.getElementById("resetLocalBtn").onclick = () => {
-      if (!confirm("লোকাল ডেটা রিসেট করে মূল v2 ট্রি লোড করবেন?")) return;
-      [TREE_KEY, PENDING_KEY, GALLERY_KEY].forEach(k => localStorage.removeItem(k));
-      approvedTree = clone(DEFAULT_TREE); pendingQueue = []; galleryList = []; selectedPath = [approvedTree];
-      saveAll(); renderTreeSection();
-    };
-
+    // Drill-down Tree
     function renderPathBar() {
       const bar = document.getElementById("pathBar");
       bar.innerHTML = `<span style="color:var(--muted)">বংশধারা:</span> ` + selectedPath.map((n, i) =>
         `<span class="crumb" data-i="${i}">${n.name}</span>`
       ).join(" › ");
-      bar.querySelectorAll(".crumb").forEach(c => c.onclick = () => {
-        selectedPath = selectedPath.slice(0, Number(c.dataset.i) + 1); renderTreeSection();
-      });
+      bar.querySelectorAll(".crumb").forEach(c => c.onclick = () => { selectedPath = selectedPath.slice(0, Number(c.dataset.i) + 1); renderTreeSection(); });
     }
 
     function renderColumns() {
@@ -467,20 +506,42 @@
         address: document.getElementById("pAddress").value.trim(), photo: draftPhoto,
         kids: draftKidsRows.filter(k => k.name.trim()).map(k => ({ ...k, name: k.name.trim() }))
       });
-      if (saveAll(msgEl)) {
-        msgEl.textContent = "অনুমোদনের জন্য পাঠানো হয়েছে!";
-        setTimeout(() => (msgEl.textContent = ""), 3000);
-      }
+      if (saveAll(msgEl)) { msgEl.textContent = "অনুমোদনের জন্য পাঠানো হয়েছে! অ্যাডমিন Sudipta Das অনুমোদন করলে যুক্ত হবে।"; setTimeout(() => (msgEl.textContent = ""), 3500); }
     };
 
-    function flattenNodes(n, out = []) { out.push(n); (n.children || []).forEach(c => flattenNodes(c, out)); return out; }
+    // Full Arrow Tree
+    function buildArrowNode(n, isRoot = false, expandAll = false) {
+      const wrap = document.createElement("div");
+      wrap.className = "tree-node" + (isRoot ? " root-node" : "");
+      const chip = document.createElement("div");
+      chip.className = "tree-chip";
+      const hasKids = !!(n.children && n.children.length);
+      chip.innerHTML = `${avatarEl(n.photo, n.name, "avatar")}<span>${n.name}</span>${hasKids ? `<span class="arrow-tag">→ (${n.children.length})</span>` : ""}`;
+      const kidsWrap = document.createElement("div");
+      kidsWrap.style.display = expandAll || isRoot ? "block" : "none";
+      if (hasKids) {
+        n.children.forEach(c => kidsWrap.appendChild(buildArrowNode(c, false, expandAll)));
+        chip.onclick = () => { kidsWrap.style.display = kidsWrap.style.display === "none" ? "block" : "none"; };
+      }
+      wrap.appendChild(chip);
+      if (hasKids) wrap.appendChild(kidsWrap);
+      return wrap;
+    }
+    function renderArrowTree(expandAll = false) {
+      const c = document.getElementById("arrowTreeContainer"); c.innerHTML = "";
+      c.appendChild(buildArrowNode(approvedTree, true, expandAll));
+    }
+    document.getElementById("expandArrowBtn").onclick = () => renderArrowTree(true);
+    document.getElementById("collapseArrowBtn").onclick = () => renderArrowTree(false);
 
+    // Details (Read-only, no delete)
+    function flattenNodes(n, out = []) { out.push(n); (n.children || []).forEach(c => flattenNodes(c, out)); return out; }
     function renderDetails() {
       const q = document.getElementById("detailsSearch").value.trim().toLowerCase();
       const all = flattenNodes(approvedTree).filter(n => !q || [n.name, n.occupation, n.spouse, n.address, n.phone].some(v => (v || "").toLowerCase().includes(q)));
       document.getElementById("detailsGrid").innerHTML = all.map(n => `
         <div class="detail-card">
-          <div class="detail-head" style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
             ${avatarEl(n.photo, n.name, "profile-photo")}
             <div><h3 style="font-family:'Tiro Bangla',serif;color:var(--gold);">${n.name}</h3><div style="font-size:12px;color:var(--muted);">${n.occupation || n.relation || ""}</div></div>
           </div>
@@ -492,6 +553,7 @@
     }
     document.getElementById("detailsSearch").oninput = renderDetails;
 
+    // Gallery (Upload only, no delete)
     function renderGallery() {
       const g = document.getElementById("galleryGrid");
       g.innerHTML = galleryList.length ? galleryList.map(x => `<div class="photo-card"><img src="${x.src}" alt="" /><div style="padding:10px 12px;font-size:13px;">${x.caption || "পারিবারিক ছবি"}</div></div>`).join("")
@@ -503,18 +565,36 @@
       compressImage(f, src => { galleryList.unshift({ src, caption: cap }); saveAll(); renderGallery(); });
     };
 
+    // Admin Auth + Approval Queue
+    function syncAdminUI() {
+      document.getElementById("adminLogoutBtn").style.display = isAdminLoggedIn ? "inline-flex" : "none";
+      document.getElementById("adminAuthMsg").textContent = isAdminLoggedIn ? "অ্যাডমিন (Sudipta Das) হিসেবে লগইন করা আছে।" : "লগইন ছাড়া Approve/Reject বন্ধ।";
+    }
+    document.getElementById("adminLoginBtn").onclick = () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) { isAdminLoggedIn = true; sessionStorage.setItem("dasAdminAuth", "1"); syncAdminUI(); renderApprovals(); }
+      else { const m = document.getElementById("adminAuthMsg"); m.textContent = "ভুল PIN!"; m.classList.add("err"); }
+    };
+    document.getElementById("adminLogoutBtn").onclick = () => {
+      isAdminLoggedIn = false; sessionStorage.removeItem("dasAdminAuth"); syncAdminUI(); renderApprovals();
+    };
+
     function renderApprovals() {
+      syncAdminUI();
       const list = document.getElementById("pendingList");
       if (!pendingQueue.length) { list.innerHTML = `<div class="panel" style="color:var(--muted);">কোনো পেন্ডিং অনুরোধ নেই।</div>`; return; }
       list.innerHTML = pendingQueue.map((item, idx) => `
         <div class="queue-item">
           <div style="display:flex;gap:12px;align-items:center;">${avatarEl(item.photo, item.fullName, "profile-photo")}<div><strong style="color:var(--gold);font-size:17px;">${item.fullName}</strong><div style="font-size:12px;color:var(--muted);">পেশা: ${item.occupation || "—"} • সঙ্গী: ${item.spouse || "—"} • সন্তান: ${item.kids.length}</div></div></div>
-          <div style="display:flex;gap:8px;"><button class="action-btn" onclick="approveItem(${idx})">Approve</button><button class="tab-btn" onclick="rejectItem(${idx})">Reject</button></div>
+          ${isAdminLoggedIn
+            ? `<div style="display:flex;gap:8px;"><button class="action-btn" onclick="approveItem(${idx})">Approve</button><button class="tab-btn" onclick="rejectItem(${idx})">Reject</button></div>`
+            : `<span style="font-size:12px;color:var(--amber);">শুধুমাত্র অ্যাডমিন অনুমোদন করতে পারবেন</span>`}
         </div>
       `).join("");
     }
 
     window.approveItem = idx => {
+      if (!isAdminLoggedIn) return;
       const item = pendingQueue[idx];
       const target = findNodeById(approvedTree, item.targetId) || approvedTree;
       Object.assign(target, {
@@ -529,11 +609,11 @@
       });
       pendingQueue.splice(idx, 1); saveAll(); renderApprovals(); renderTreeSection();
       const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-      document.getElementById("greetingBox").innerHTML = `<div class="quote-card"><h3>ধন্যবাদ, ${item.fullName}!</h3><p style="font-size:13.5px;margin-top:4px;">আপনার তথ্য অনুমোদিত হয়ে বংশানুক্রম ট্রি-তে যুক্ত হয়েছে।</p><blockquote style="margin:10px 0;">${quote}</blockquote><button class="action-btn" onclick="navigator.clipboard?.writeText('ধন্যবাদ ${item.fullName}! ${quote}')">বার্তা কপি করুন</button></div>`;
+      document.getElementById("greetingBox").innerHTML = `<div class="quote-card"><h3>ধন্যবাদ, ${item.fullName}!</h3><p style="font-size:13.5px;margin-top:4px;">আপনার শেয়ার করা পারিবারিক তথ্য অ্যাডমিন Sudipta Das অনুমোদন করেছেন।</p><blockquote style="margin:10px 0;">${quote}</blockquote><button class="action-btn" onclick="navigator.clipboard?.writeText('ধন্যবাদ ${item.fullName}! ${quote}')">বার্তা কপি করুন</button></div>`;
     };
-    window.rejectItem = idx => { pendingQueue.splice(idx, 1); saveAll(); renderApprovals(); };
+    window.rejectItem = idx => { if (!isAdminLoggedIn) return; pendingQueue.splice(idx, 1); saveAll(); renderApprovals(); };
 
-    saveAll(); renderTreeSection();
+    saveAll(); renderTreeSection(); syncAdminUI();
   </script>
 </body>
 </html>
