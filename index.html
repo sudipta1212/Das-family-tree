@@ -10,17 +10,17 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root {
-      --bg-deep: #060b19;
-      --bg-mid: #0d1936;
-      --gold: #f5cb6e;
-      --gold-glow: rgba(245, 203, 110, 0.45);
-      --glass-bg: rgba(16, 28, 58, 0.72);
-      --glass-border: rgba(245, 203, 110, 0.28);
-      --card-bg: rgba(255, 252, 245, 0.96);
-      --card-ink: #131c31;
-      --accent: #e15f41;
-      --text-light: #eef2ff;
-      --text-muted: #9eb0d6;
+      --bg-1: #070d1d;
+      --bg-2: #0f1c3a;
+      --gold: #f6c967;
+      --gold-deep: #c98f24;
+      --gold-soft: rgba(246, 201, 103, 0.25);
+      --glass: rgba(11, 22, 48, 0.78);
+      --card-bg: linear-gradient(155deg, #fffdf8 0%, #f7efe0 100%);
+      --ink: #172033;
+      --muted: #64748b;
+      --accent: #d94e3b;
+      --text-light: #f1f5f9;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,30 +28,31 @@
     body {
       font-family: 'Hind Siliguri', sans-serif;
       background:
-        radial-gradient(circle at 15% 18%, rgba(30, 64, 175, 0.32), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.18), transparent 45%),
-        linear-gradient(145deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #070d1f 100%);
+        radial-gradient(circle at 20% 10%, rgba(56, 103, 214, 0.28), transparent 42%),
+        radial-gradient(circle at 80% 85%, rgba(246, 201, 103, 0.16), transparent 45%),
+        linear-gradient(150deg, var(--bg-1) 0%, var(--bg-2) 55%, #060b18 100%);
       color: var(--text-light);
-      overflow: hidden;
       height: 100vh;
       width: 100vw;
+      overflow: hidden;
       position: relative;
     }
 
-    /* Background Floating Particles */
-    #particles {
+    /* Subtle architectural dot grid */
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
+      background-image: radial-gradient(rgba(246, 201, 103, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.65;
     }
 
-    /* Top Glass Header */
     header {
       position: fixed;
       top: 16px; left: 16px; right: 16px;
-      z-index: 25;
+      z-index: 30;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -59,104 +60,71 @@
       justify-content: space-between;
       padding: 12px 20px;
       border-radius: 18px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .om-badge {
-      width: 46px; height: 46px;
-      border-radius: 50%;
+      width: 46px; height: 46px; border-radius: 50%;
       display: grid; place-items: center;
-      background: linear-gradient(135deg, #ffe599 0%, #d49b35 60%, #9a6716 100%);
-      color: #161005;
-      font-weight: 700;
-      font-size: 24px;
-      box-shadow: 0 0 24px var(--gold-glow);
-      animation: pulseGlow 3.2s ease-in-out infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(245, 203, 110, 0.35); transform: scale(1); }
-      50% { box-shadow: 0 0 32px rgba(245, 203, 110, 0.65); transform: scale(1.04); }
+      background: linear-gradient(135deg, #ffe7a3, #d4962a);
+      color: #1c1205; font-size: 24px; font-weight: 700;
+      box-shadow: 0 0 24px rgba(246, 201, 103, 0.42);
     }
 
     .brand h1 {
       font-family: 'Tiro Bangla', serif;
       font-size: 22px;
-      letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #fff6dc, #f5cb6e, #ffd88a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--gold);
       line-height: 1.15;
     }
 
-    .brand p {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .brand p { font-size: 12px; color: #b6c5e3; }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .search-box {
-      position: relative;
-    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     input[type="search"] {
       padding: 9px 15px;
       border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: rgba(6, 11, 25, 0.55);
+      border: 1px solid var(--gold-soft);
+      background: rgba(5, 10, 24, 0.65);
       color: #fff;
       outline: none;
-      width: 220px;
+      width: 215px;
       font-family: inherit;
       font-size: 13.5px;
-      transition: all 0.25s ease;
+      transition: 0.25s ease;
     }
-
     input[type="search"]:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(245, 203, 110, 0.18);
-      width: 250px;
+      box-shadow: 0 0 0 3px rgba(246, 201, 103, 0.2);
     }
-
-    input[type="search"]::placeholder { color: #8ea1c8; }
+    input[type="search"]::placeholder { color: #8da0c4; }
 
     button {
       padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: rgba(245, 203, 110, 0.14);
+      border: 1px solid var(--gold-soft);
+      background: rgba(246, 201, 103, 0.14);
       color: var(--gold);
       cursor: pointer;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: all 0.22s ease;
     }
-
     button:hover {
-      background: linear-gradient(135deg, #f5cb6e, #d49b35);
+      background: linear-gradient(135deg, #f6c967, #cf9123);
       color: #0b1224;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(245, 203, 110, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(246, 201, 103, 0.28);
     }
 
-    /* Main SVG Canvas */
     #canvas {
       position: relative;
       z-index: 5;
@@ -166,221 +134,230 @@
     }
     #canvas:active { cursor: grabbing; }
 
+    /* Smooth Connecting Branches */
     .link {
       fill: none;
-      stroke: url(#linkGrad);
-      stroke-width: 2.2px;
-      opacity: 0.72;
-      transition: opacity 0.3s ease, stroke-width 0.3s ease;
+      stroke: rgba(246, 201, 103, 0.55);
+      stroke-width: 2.5px;
+      transition: stroke 0.3s ease;
     }
 
-    .node-group { cursor: pointer; }
-
-    .node-rect {
-      fill: var(--card-bg);
-      stroke: #e2b85b;
-      stroke-width: 2px;
-      rx: 13;
-      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
-      transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Premium HTML-in-SVG Cards via foreignObject */
+    .card-wrap {
+      width: 100%;
+      height: 100%;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .node-group:hover .node-rect {
-      stroke: #ffe599;
-      stroke-width: 3px;
-      filter: drop-shadow(0 0 18px rgba(245, 203, 110, 0.55));
-      transform: translateY(-2px);
+    .member-card {
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 16px;
+      border: 2px solid #e2b85b;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      user-select: none;
     }
 
-    .node-rect.root-node {
-      fill: linear-gradient(135deg, #fff5d6, #f5cb6e);
-      fill: #fff3cc;
-      stroke: #f5cb6e;
-      stroke-width: 3px;
+    .member-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: #ffd97a;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 22px rgba(246, 201, 103, 0.45);
     }
 
-    .node-rect.match {
-      fill: #ffe08a;
-      stroke: var(--accent);
-      stroke-width: 3.5px;
-      filter: drop-shadow(0 0 22px rgba(225, 95, 65, 0.7));
+    .member-card.is-root {
+      background: linear-gradient(145deg, #fff6db 0%, #f4c863 100%);
+      border: 2.5px solid #fff2c6;
+      box-shadow: 0 16px 38px rgba(246, 201, 103, 0.32);
     }
 
-    .node-title {
-      fill: var(--card-ink);
-      font-size: 13.5px;
-      font-weight: 700;
-      pointer-events: none;
+    .member-card.is-match {
+      background: linear-gradient(145deg, #ffe28a, #ffb347);
+      border-color: var(--accent);
+      box-shadow: 0 0 28px rgba(217, 78, 59, 0.72);
     }
 
-    .node-sub {
-      fill: #64748b;
+    .gen-pill {
       font-size: 10px;
-      font-weight: 600;
-      pointer-events: none;
-    }
-
-    .toggle-dot {
-      fill: #0f1d3f;
-      stroke: var(--gold);
-      stroke-width: 1.8px;
-      transition: transform 0.2s ease;
-    }
-
-    .toggle-text {
-      fill: var(--gold);
-      font-size: 12px;
       font-weight: 700;
-      pointer-events: none;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(23, 32, 51, 0.08);
+      color: #475569;
+      margin-bottom: 4px;
     }
 
-    /* Footer Credit Badge */
+    .member-card.is-root .gen-pill {
+      background: rgba(28, 18, 5, 0.14);
+      color: #3d2808;
+    }
+
+    .member-name {
+      font-family: 'Tiro Bangla', serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .member-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-badge {
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f1c3a;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    }
+
+    /* Bottom Zoom Toolbar */
+    .zoom-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 25;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft);
+    }
+    .zoom-bar button {
+      width: 34px; height: 34px; padding: 0;
+      display: grid; place-items: center;
+      font-size: 16px;
+    }
+
+    /* Credit */
     .credit {
       position: fixed;
-      bottom: 16px;
-      right: 18px;
-      z-index: 20;
-      padding: 7px 14px;
+      bottom: 18px; right: 18px;
+      z-index: 25;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
-      font-size: 12px;
-      color: var(--text-muted);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft);
+      font-size: 12.5px;
+      color: #b6c5e3;
     }
-    .credit span { color: var(--gold); font-weight: 600; }
+    .credit span { color: var(--gold); font-weight: 700; }
 
-    /* Profile Modal */
+    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(4, 8, 20, 0.72);
-      backdrop-filter: blur(6px);
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 8, 18, 0.74);
+      backdrop-filter: blur(7px);
       display: none; place-items: center; padding: 20px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       width: min(440px, 100%);
-      background: linear-gradient(160deg, #101e3f, #0a1329);
-      color: var(--text-light);
+      background: linear-gradient(160deg, #12224a, #091229);
+      border: 1.5px solid var(--gold);
       border-radius: 22px;
       padding: 26px;
-      border: 1px solid var(--gold);
-      box-shadow: 0 28px 70px rgba(0,0,0,0.65), 0 0 30px rgba(245, 203, 110, 0.15);
-      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65);
+      animation: pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.88) translateY(16px); }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.9) translateY(14px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .modal .gen-tag {
+    .modal .tag {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(245, 203, 110, 0.16);
+      background: rgba(246, 201, 103, 0.16);
       color: var(--gold);
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 12px; font-weight: 600;
       margin-bottom: 10px;
     }
-    .modal h2 {
-      font-family: 'Tiro Bangla', serif;
-      font-size: 26px;
-      color: #fff;
-      margin-bottom: 10px;
-    }
+    .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 28px; color: #fff; margin-bottom: 10px; }
     .modal .lineage {
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.6;
-      padding: 12px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 14px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.65;
       margin-bottom: 18px;
     }
-    .modal .close-btn {
-      width: 100%;
-      padding: 10px;
-      background: linear-gradient(135deg, #f5cb6e, #d49b35);
-      color: #0b1224;
-      border: none;
-      font-size: 14px;
-    }
+    .modal button { width: 100%; padding: 10px; background: var(--gold); color: #0b1224; border: none; font-size: 14px; }
   </style>
 </head>
 <body>
-  <canvas id="particles"></canvas>
-
   <header>
     <div class="brand">
       <div class="om-badge">ॐ</div>
       <div>
         <h1>বংশানুক্রম ছক</h1>
-        <p>ক্লিক করে শাখা খুলুন/বন্ধ করুন • ড্র্যাগ ও জুম করুন</p>
+        <p>যেকোনো নামে ক্লিক করলে তার সন্তানদের শাখা খুলবে</p>
       </div>
     </div>
     <div class="controls">
-      <div class="search-box">
-        <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: সুদীপ্ত)..." />
-      </div>
+      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: সুদীপ্ত)..." />
       <button id="expandAllBtn">সব খুলুন</button>
-      <button id="collapseBtn">সংকুচিত</button>
-      <button id="resetViewBtn">রিসেট ভিউ</button>
+      <button id="collapseBtn">শুরু থেকে দেখুন</button>
+      <button id="resetViewBtn">সেন্টার</button>
     </div>
   </header>
 
-  <svg id="canvas">
-    <defs>
-      <linearGradient id="linkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f5cb6e" stop-opacity="0.95" />
-        <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.7" />
-      </linearGradient>
-    </defs>
-  </svg>
+  <svg id="canvas"></svg>
+
+  <div class="zoom-bar">
+    <button id="zoomInBtn" title="জুম ইন">+</button>
+    <button id="zoomOutBtn" title="জুম আউট">−</button>
+  </div>
 
   <div class="credit">Prepared by <span>Sudipta Das</span></div>
 
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
-      <div class="gen-tag" id="mGen"></div>
+      <div class="tag" id="mGen"></div>
       <h2 id="mName"></h2>
       <div class="lineage" id="mLineage"></div>
-      <button class="close-btn" id="closeModal">বন্ধ করুন</button>
+      <button id="closeModal">বন্ধ করুন</button>
     </div>
   </div>
 
   <script>
-    // ===== Floating Golden Particles Background =====
-    const pCanvas = document.getElementById('particles');
-    const pCtx = pCanvas.getContext('2d');
-    let pWidth = pCanvas.width = window.innerWidth;
-    let pHeight = pCanvas.height = window.innerHeight;
-    const dots = Array.from({ length: 48 }, () => ({
-      x: Math.random() * pWidth,
-      y: Math.random() * pHeight,
-      r: Math.random() * 2 + 0.6,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      a: Math.random() * 0.55 + 0.2
-    }));
-
-    function animateParticles() {
-      pCtx.clearRect(0, 0, pWidth, pHeight);
-      for (const d of dots) {
-        d.x += d.vx; d.y += d.vy;
-        if (d.x < 0 || d.x > pWidth) d.vx *= -1;
-        if (d.y < 0 || d.y > pHeight) d.vy *= -1;
-        pCtx.beginPath();
-        pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        pCtx.fillStyle = `rgba(245, 203, 110, ${d.a})`;
-        pCtx.fill();
-      }
-      requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-
-    // ===== Complete Family Tree Data =====
     const familyData = {
       name: "শ্রী রাম সেবক",
       note: "আদি পুরুষ",
@@ -397,22 +374,13 @@
                     {
                       name: "নবীন চন্দ্র",
                       children: [
-                        {
-                          name: "ধীরেন্দ্র",
-                          children: [{ name: "খোকন ও সাত মেয়ে" }]
-                        },
+                        { name: "ধীরেন্দ্র", children: [{ name: "খোকন ও সাত মেয়ে" }] },
                         { name: "হিরেন্দ্র" },
                         { name: "মনিন্দ্র" }
                       ]
                     },
-                    {
-                      name: "অনঙ্গ",
-                      children: [{ name: "১ মেয়ে" }]
-                    },
-                    {
-                      name: "সারদাচরণ",
-                      children: [{ name: "শচীন্দ্র" }]
-                    }
+                    { name: "অনঙ্গ", children: [{ name: "১ মেয়ে" }] },
+                    { name: "সারদাচরণ", children: [{ name: "শচীন্দ্র" }] }
                   ]
                 }
               ]
@@ -430,12 +398,7 @@
                         {
                           name: "সুরেন্দ্র",
                           children: [
-                            {
-                              name: "নীরোদ",
-                              children: [
-                                { name: "অপু", children: [{ name: "সুদীপ্ত" }] }
-                              ]
-                            }
+                            { name: "নীরোদ", children: [{ name: "অপু", children: [{ name: "সুদীপ্ত" }] }] }
                           ]
                         }
                       ]
@@ -476,45 +439,57 @@
             }
           ]
         },
-        {
-          name: "অযোধ্যারাম",
-          note: "পার্শ্ব শাখা"
-        }
+        { name: "অযোধ্যারাম", note: "পার্শ্ব শাখা" }
       ]
     };
 
-    // ===== D3 Interactive Tree =====
+    const CARD_W = 212;
+    const CARD_H = 88;
     const width = window.innerWidth;
     const height = window.innerHeight;
+
     const svg = d3.select("#canvas").attr("viewBox", [0, 0, width, height]);
     const g = svg.append("g");
 
     const zoom = d3.zoom()
-      .scaleExtent([0.2, 2.8])
+      .scaleExtent([0.28, 2.2])
       .on("zoom", (event) => g.attr("transform", event.transform));
 
     svg.call(zoom);
 
-    const treeLayout = d3.tree().nodeSize([185, 130]);
+    const treeLayout = d3.tree().nodeSize([245, 165]);
     const root = d3.hierarchy(familyData);
-    let nodeIdCounter = 0;
+    let idSeq = 0;
     root.x0 = 0;
     root.y0 = 0;
 
-    // Default open depth = 2
-    function collapseAfterDepth(node, maxDepth) {
-      if (node.depth >= maxDepth && node.children) {
+    function collapseDeep(node, maxOpenDepth) {
+      if (node.depth >= maxOpenDepth && node.children) {
         node._children = node.children;
-        node._children.forEach(c => collapseAfterDepth(c, maxDepth));
+        node._children.forEach(c => collapseDeep(c, maxOpenDepth));
         node.children = null;
       } else if (node.children) {
-        node.children.forEach(c => collapseAfterDepth(c, maxDepth));
+        node.children.forEach(c => collapseDeep(c, maxOpenDepth));
       }
     }
-    collapseAfterDepth(root, 3);
 
-    const initialTransform = d3.zoomIdentity.translate(width / 2, 145).scale(0.85);
-    svg.call(zoom.transform, initialTransform);
+    function expandAll(node) {
+      if (node._children) {
+        node.children = node._children;
+        node._children = null;
+      }
+      if (node.children) node.children.forEach(expandAll);
+    }
+
+    // শুরুতে শুধু ১ম ও ২য় প্রজন্ম বড় ও পরিষ্কারভাবে দেখাবে!
+    collapseDeep(root, 1);
+
+    function centerOnNode(d, scale = 1) {
+      const t = d3.zoomIdentity
+        .translate(width / 2 - d.x * scale, Math.max(150, height * 0.28) - d.y * scale)
+        .scale(scale);
+      svg.transition().duration(650).ease(d3.easeCubicOut).call(zoom.transform, t);
+    }
 
     function update(source, query = "") {
       const duration = 520;
@@ -524,35 +499,55 @@
 
       // Links
       const link = g.selectAll("path.link")
-        .data(links, d => d.target.id || (d.target.id = ++nodeIdCounter));
+        .data(links, d => d.target.id || (d.target.id = ++idSeq));
 
       const linkEnter = link.enter().append("path")
         .attr("class", "link")
-        .attr("d", () => {
-          const o = { x: source.x0, y: source.y0 };
-          return diagonal(o, o);
-        });
+        .attr("d", () => diagonal({ x: source.x0, y: source.y0 }, { x: source.x0, y: source.y0 }));
 
       link.merge(linkEnter).transition().duration(duration).ease(d3.easeCubicOut)
         .attr("d", d => diagonal(d.source, d.target));
 
       link.exit().transition().duration(duration).ease(d3.easeCubicIn)
-        .attr("d", () => {
-          const o = { x: source.x, y: source.y };
-          return diagonal(o, o);
-        }).remove();
+        .attr("d", () => diagonal({ x: source.x, y: source.y }, { x: source.x, y: source.y }))
+        .remove();
 
       // Nodes
-      const node = g.selectAll("g.node-group")
-        .data(nodes, d => d.id || (d.id = ++nodeIdCounter));
+      const node = g.selectAll("g.node")
+        .data(nodes, d => d.id || (d.id = ++idSeq));
 
       const nodeEnter = node.enter().append("g")
-        .attr("class", "node-group")
+        .attr("class", "node")
         .attr("transform", `translate(${source.x0},${source.y0})`)
+        .style("opacity", 0);
+
+      nodeEnter.append("foreignObject")
+        .attr("x", -CARD_W / 2)
+        .attr("y", -CARD_H / 2)
+        .attr("width", CARD_W)
+        .attr("height", CARD_H + 18)
+        .html(d => {
+          const totalKids = (d.children?.length || 0) + (d._children?.length || 0);
+          const hasKids = totalKids > 0;
+          const isOpen = !!d.children;
+          return `
+            <div class="card-wrap">
+              <div class="member-card ${d.depth === 0 ? "is-root" : ""}">
+                <div class="gen-pill">প্রজন্ম ${d.depth + 1}</div>
+                <div class="member-name">${d.data.name}</div>
+                <div class="member-meta">
+                  ${hasKids ? `সন্তান/শাখা: ${totalKids} • ${isOpen ? "বন্ধ করুন" : "খুলুন"}` : (d.data.note || "তথ্য দেখতে ক্লিক করুন")}
+                </div>
+                ${hasKids ? `<div class="toggle-badge">${isOpen ? "−" : "+"}</div>` : ""}
+              </div>
+            </div>`;
+        })
         .on("click", (event, d) => {
+          event.stopPropagation();
           if (d.children || d._children) {
             d.children = d.children ? null : d._children;
             update(d, document.getElementById("searchInput").value.trim());
+            if (d.children) centerOnNode(d, 0.95);
           } else {
             openModal(d);
           }
@@ -562,43 +557,25 @@
           openModal(d);
         });
 
-      nodeEnter.append("rect")
-        .attr("class", d => "node-rect" + (d.depth === 0 ? " root-node" : ""))
-        .attr("x", -78)
-        .attr("y", -25)
-        .attr("width", 156)
-        .attr("height", 50);
-
-      nodeEnter.append("text")
-        .attr("class", "node-title")
-        .attr("text-anchor", "middle")
-        .attr("dy", d => d.data.note ? "-0.15em" : "0.35em")
-        .text(d => d.data.name.length > 17 ? d.data.name.slice(0, 17) + "…" : d.data.name);
-
-      nodeEnter.filter(d => d.data.note).append("text")
-        .attr("class", "node-sub")
-        .attr("text-anchor", "middle")
-        .attr("dy", "1.25em")
-        .text(d => d.data.note);
-
-      // Expand/Collapse indicator circle
-      const toggle = nodeEnter.filter(d => d.children || d._children)
-        .append("g")
-        .attr("transform", "translate(0, 25)");
-      toggle.append("circle").attr("class", "toggle-dot").attr("r", 9);
-      toggle.append("text").attr("class", "toggle-text")
-        .attr("text-anchor", "middle").attr("dy", "0.35em");
-
       const nodeUpdate = node.merge(nodeEnter);
 
       nodeUpdate.transition().duration(duration).ease(d3.easeCubicOut)
-        .attr("transform", d => `translate(${d.x},${d.y})`);
+        .attr("transform", d => `translate(${d.x},${d.y})`)
+        .style("opacity", 1);
 
-      nodeUpdate.select("rect")
-        .classed("match", d => query && d.data.name.toLowerCase().includes(query.toLowerCase()));
-
-      nodeUpdate.select(".toggle-text")
-        .text(d => d.children ? "−" : "+");
+      // Refresh card open/close state and search highlight
+      nodeUpdate.select("foreignObject").each(function(d) {
+        const card = this.querySelector(".member-card");
+        const meta = this.querySelector(".member-meta");
+        const badge = this.querySelector(".toggle-badge");
+        const totalKids = (d.children?.length || 0) + (d._children?.length || 0);
+        const isMatch = query && d.data.name.toLowerCase().includes(query.toLowerCase());
+        card.classList.toggle("is-match", !!isMatch);
+        if (totalKids > 0) {
+          meta.textContent = `সন্তান/শাখা: ${totalKids} • ${d.children ? "বন্ধ করুন" : "খুলুন"}`;
+          if (badge) badge.textContent = d.children ? "−" : "+";
+        }
+      });
 
       node.exit().transition().duration(duration).ease(d3.easeCubicIn)
         .attr("transform", `translate(${source.x},${source.y})`)
@@ -609,17 +586,17 @@
     }
 
     function diagonal(s, d) {
-      return `M ${s.x} ${s.y + 25}
-              C ${s.x} ${(s.y + d.y) / 2},
-                ${d.x} ${(s.y + d.y) / 2},
-                ${d.x} ${d.y - 25}`;
+      const sy = s.y + CARD_H / 2 + 2;
+      const dy = d.y - CARD_H / 2 + 4;
+      const midY = (sy + dy) / 2;
+      return `M ${s.x} ${sy} C ${s.x} ${midY}, ${d.x} ${midY}, ${d.x} ${dy}`;
     }
 
     function openModal(d) {
       document.getElementById("mGen").textContent = `প্রজন্ম #${d.depth + 1}`;
       document.getElementById("mName").textContent = d.data.name;
-      const ancestors = d.ancestors().reverse().map(a => a.data.name).join("  →  ");
-      document.getElementById("mLineage").textContent = `বংশধারা: ${ancestors}`;
+      const lineage = d.ancestors().reverse().map(a => a.data.name).join("  →  ");
+      document.getElementById("mLineage").textContent = `বংশধারা: ${lineage}`;
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
@@ -629,48 +606,36 @@
       if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
     };
 
-    function expandAll(node) {
-      if (node._children) { node.children = node._children; node._children = null; }
-      if (node.children) node.children.forEach(expandAll);
-    }
-
     document.getElementById("expandAllBtn").onclick = () => {
       expandAll(root);
       update(root, document.getElementById("searchInput").value.trim());
+      centerOnNode(root, 0.45);
     };
 
     document.getElementById("collapseBtn").onclick = () => {
-      collapseAfterDepth(root, 2);
+      collapseDeep(root, 1);
       update(root, document.getElementById("searchInput").value.trim());
-      svg.transition().duration(600).call(zoom.transform, initialTransform);
+      centerOnNode(root, 1.0);
     };
 
-    document.getElementById("resetViewBtn").onclick = () =>
-      svg.transition().duration(600).call(zoom.transform, initialTransform);
+    document.getElementById("resetViewBtn").onclick = () => centerOnNode(root, 1.0);
+    document.getElementById("zoomInBtn").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.25);
+    document.getElementById("zoomOutBtn").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 0.8);
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       const q = e.target.value.trim();
       if (q) {
         expandAll(root);
         update(root, q);
-        const match = root.descendants().find(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
-        if (match) {
-          const targetTransform = d3.zoomIdentity
-            .translate(width / 2 - match.x * 1.05, height / 2 - match.y * 1.05)
-            .scale(1.05);
-          svg.transition().duration(700).call(zoom.transform, targetTransform);
-        }
+        const found = root.descendants().find(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
+        if (found) centerOnNode(found, 1.05);
       } else {
         update(root, "");
       }
     });
 
-    window.addEventListener("resize", () => {
-      pWidth = pCanvas.width = window.innerWidth;
-      pHeight = pCanvas.height = window.innerHeight;
-    });
-
     update(root);
+    centerOnNode(root, 1.0);
   </script>
 </body>
 </html>
