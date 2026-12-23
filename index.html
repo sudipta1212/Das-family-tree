@@ -15,13 +15,11 @@
       --gold: #f7cb6b;
       --gold-2: #d4962a;
       --gold-soft: rgba(247, 203, 107, 0.26);
-      --glass: rgba(9, 18, 40, 0.78);
+      --glass: rgba(9, 18, 40, 0.8);
       --card: linear-gradient(160deg, #fffdf8 0%, #f5ebd6 100%);
       --ink: #131c31;
       --muted: #5b6b88;
       --accent: #e0533c;
-      --emerald: #10b981;
-      --rose: #e11d48;
       --text: #f1f5f9;
     }
 
@@ -41,35 +39,20 @@
       position: relative;
     }
 
-    #auroraCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
+    #auroraCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
     header {
-      position: fixed;
-      top: 14px; left: 14px; right: 14px;
-      z-index: 30;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 18px;
-      border-radius: 18px;
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 11px 18px; border-radius: 18px;
+      background: var(--glass); backdrop-filter: blur(18px);
       border: 1px solid var(--gold-soft);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .om {
-      width: 44px; height: 44px; border-radius: 50%;
-      display: grid; place-items: center;
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
       background: linear-gradient(135deg, #ffe8a8, var(--gold-2));
       color: #191005; font-size: 23px; font-weight: 700;
       box-shadow: 0 0 26px rgba(247, 203, 107, 0.45);
@@ -80,220 +63,125 @@
       50% { transform: scale(1.05); box-shadow: 0 0 34px rgba(247, 203, 107, 0.65); }
     }
     .brand h1 {
-      font-family: 'Tiro Bangla', serif;
-      font-size: 21px;
+      font-family: 'Tiro Bangla', serif; font-size: 21px;
       background: linear-gradient(90deg, #fff5d6, var(--gold), #fde68a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.15;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15;
     }
     .brand p { font-size: 11.5px; color: #adc0e3; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     input[type="search"] {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(4, 9, 22, 0.72);
-      color: #fff;
-      outline: none;
-      width: 210px;
-      font-family: inherit;
-      font-size: 13px;
-      transition: 0.25s ease;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-soft);
+      background: rgba(4, 9, 22, 0.72); color: #fff; outline: none; width: 215px;
+      font-family: inherit; font-size: 13px; transition: 0.25s ease;
     }
     input[type="search"]:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(247, 203, 107, 0.2);
-      width: 240px;
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(247, 203, 107, 0.2); width: 245px;
     }
 
+    .match-badge {
+      font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd; display: none;
+    }
+    .match-badge.show { display: inline-block; }
+
     button, label.btn-file {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(247, 203, 107, 0.13);
-      color: var(--gold);
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: all 0.22s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--gold-soft);
+      background: rgba(247, 203, 107, 0.13); color: var(--gold); cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; transition: all 0.22s ease;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     button:hover, label.btn-file:hover {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #091124;
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #091124; transform: translateY(-1px);
     }
 
     .breadcrumb {
-      position: fixed;
-      top: 86px;
-      left: 18px;
-      z-index: 22;
-      max-width: calc(100vw - 36px);
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(9, 18, 40, 0.68);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(247, 203, 107, 0.18);
-      font-size: 12px;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; top: 86px; left: 18px; z-index: 22; max-width: calc(100vw - 36px);
+      padding: 6px 14px; border-radius: 999px; background: rgba(9, 18, 40, 0.68);
+      backdrop-filter: blur(12px); border: 1px solid rgba(247, 203, 107, 0.18);
+      font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .breadcrumb strong { color: var(--gold); }
 
-    #canvas {
-      position: relative;
-      z-index: 5;
-      width: 100vw;
-      height: 100vh;
-      cursor: grab;
-    }
+    #canvas { position: relative; z-index: 5; width: 100vw; height: 100vh; cursor: grab; }
     #canvas:active { cursor: grabbing; }
 
-    .link {
-      fill: none;
-      stroke: url(#branchGrad);
-      stroke-width: 2.5px;
-      stroke-linecap: round;
-    }
+    .link { fill: none; stroke: url(#branchGrad); stroke-width: 2.5px; stroke-linecap: round; }
 
-    .card-wrap {
-      width: 100%; height: 100%;
-      padding: 4px;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .card-wrap { width: 100%; height: 100%; padding: 4px; display: flex; align-items: center; justify-content: center; }
 
     .member-card {
-      width: 100%; height: 100%;
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 16px;
-      border: 2px solid #e1b658;
+      width: 100%; height: 100%; background: var(--card); color: var(--ink);
+      border-radius: 16px; border: 2px solid #e1b658;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 #fff;
-      padding: 8px 12px;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      text-align: center;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
-      animation: cardArrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-      user-select: none;
-    }
-    @keyframes cardArrive {
-      from { opacity: 0; transform: scale(0.84) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; position: relative; cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease; user-select: none;
     }
     .member-card:hover {
-      transform: translateY(-4px) scale(1.03);
+      transform: translateY(-3px) scale(1.025);
       box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(247, 203, 107, 0.48);
     }
-    .member-card.is-root {
-      background: linear-gradient(145deg, #fff7df, #f5c965);
-      border: 2.5px solid #fff3cc;
-    }
+    .member-card.is-root { background: linear-gradient(145deg, #fff7df, #f5c965); border: 2.5px solid #fff3cc; }
     .member-card.is-female { border-color: #fb7185; }
     .member-card.is-unclear { border-style: dashed; border-color: #f59e0b; }
     .member-card.is-match {
       background: linear-gradient(145deg, #ffe082, #ff9f43);
-      border-color: var(--accent);
-      box-shadow: 0 0 30px rgba(224, 83, 60, 0.8);
+      border-color: var(--accent); box-shadow: 0 0 30px rgba(224, 83, 60, 0.8);
     }
-    .member-card.is-selected {
-      outline: 3px solid #38bdf8;
-      outline-offset: 2px;
-    }
+    .member-card.is-selected { outline: 3px solid #38bdf8; outline-offset: 2px; }
 
-    .pill-row {
-      display: flex; gap: 4px; align-items: center; margin-bottom: 3px;
-    }
+    .pill-row { display: flex; gap: 4px; align-items: center; margin-bottom: 3px; }
     .pill {
-      font-size: 9.5px; font-weight: 700;
-      padding: 1.5px 7px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 999px;
       background: rgba(19, 28, 49, 0.09); color: #334155;
     }
     .pill.rel-female { background: rgba(225, 29, 72, 0.14); color: #be123c; }
     .pill.rel-unclear { background: rgba(245, 158, 11, 0.22); color: #92400e; }
 
-    .member-name {
-      font-family: 'Tiro Bangla', serif;
-      font-size: 16.5px; font-weight: 700; line-height: 1.18;
-      color: var(--ink);
-    }
-    .member-sub {
-      margin-top: 2px;
-      font-size: 10.5px; font-weight: 600; color: var(--muted);
-    }
+    .member-name { font-family: 'Tiro Bangla', serif; font-size: 16.5px; font-weight: 700; line-height: 1.18; color: var(--ink); }
+    .member-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
     .toggle-badge {
       position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%);
-      width: 24px; height: 24px; border-radius: 50%;
-      background: #091229; color: var(--gold); border: 2px solid var(--gold);
-      display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1;
+      width: 24px; height: 24px; border-radius: 50%; background: #091229; color: var(--gold);
+      border: 2px solid var(--gold); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1;
     }
 
-    .dock-left {
-      position: fixed; bottom: 16px; left: 16px; z-index: 25;
-      display: flex; flex-direction: column; gap: 8px;
-    }
+    .dock-left { position: fixed; bottom: 16px; left: 16px; z-index: 25; display: flex; flex-direction: column; gap: 8px; }
     .legend {
-      padding: 8px 12px; border-radius: 14px;
-      background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-soft);
-      font-size: 11px; color: #cbd5e1;
-      display: flex; flex-wrap: wrap; gap: 10px;
+      padding: 8px 12px; border-radius: 14px; background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft); font-size: 11px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 10px;
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
     .zoom-row { display: flex; gap: 6px; }
     .zoom-row button { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; }
 
-    .dock-right {
-      position: fixed; bottom: 16px; right: 16px; z-index: 25;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
-    }
+    .dock-right { position: fixed; bottom: 16px; right: 16px; z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     #minimap {
-      width: 196px; height: 104px; border-radius: 14px;
-      background: rgba(6, 12, 28, 0.85);
-      border: 1px solid var(--gold-soft);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      width: 196px; height: 104px; border-radius: 14px; background: rgba(6, 12, 28, 0.85);
+      border: 1px solid var(--gold-soft); box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .credit {
-      padding: 7px 14px; border-radius: 999px;
-      background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-soft);
-      font-size: 12px; color: #b6c5e3;
+      padding: 7px 14px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-soft); font-size: 12px; color: #b6c5e3;
     }
     .credit span { color: var(--gold); font-weight: 700; }
 
-    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(3, 7, 18, 0.76); backdrop-filter: blur(7px);
+      position: fixed; inset: 0; z-index: 60; background: rgba(3, 7, 18, 0.76); backdrop-filter: blur(7px);
       display: none; place-items: center; padding: 18px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      width: min(470px, 100%);
-      background: linear-gradient(160deg, #11224a, #081024);
-      border: 1.5px solid var(--gold); border-radius: 22px; padding: 24px;
-      box-shadow: 0 28px 70px rgba(0,0,0,0.7);
-      animation: modalPop 0.25s ease;
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.92) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      width: min(470px, 100%); background: linear-gradient(160deg, #11224a, #081024);
+      border: 1.5px solid var(--gold); border-radius: 22px; padding: 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.7);
     }
     .modal h2 { font-family: 'Tiro Bangla', serif; font-size: 27px; color: #fff; margin: 6px 0 10px; }
     .modal .box {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 11px 13px; color: #cbd5e1; font-size: 13.5px; line-height: 1.6;
-      margin-bottom: 12px;
+      border-radius: 12px; padding: 11px 13px; color: #cbd5e1; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px;
     }
     .modal textarea {
       width: 100%; min-height: 76px; border-radius: 12px; padding: 10px 12px;
@@ -317,7 +205,8 @@
       </div>
     </div>
     <div class="controls">
-      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: সুদীপ্ত)..." />
+      <input id="searchInput" type="search" placeholder="নাম খুঁজুন (যেমন: অপু, সুদীপ্ত)..." />
+      <span class="match-badge" id="matchBadge"></span>
       <button id="expandAllBtn">সব খুলুন</button>
       <button id="collapseBtn">শুরুতে ফিরুন</button>
       <button id="exportJsonBtn">JSON সেভ</button>
@@ -369,14 +258,12 @@
   </div>
 
   <script>
-    // ===== Aurora & Particle Background =====
     const aCanvas = document.getElementById("auroraCanvas");
     const aCtx = aCanvas.getContext("2d");
     let aw = aCanvas.width = innerWidth, ah = aCanvas.height = innerHeight;
     const particles = Array.from({ length: 55 }, () => ({
       x: Math.random() * aw, y: Math.random() * ah,
-      r: Math.random() * 2.1 + 0.5,
-      vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 2.1 + 0.5, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
       a: Math.random() * 0.5 + 0.15
     }));
     function drawAurora() {
@@ -385,16 +272,13 @@
         p.x += p.vx; p.y += p.vy;
         if (p.x < 0) p.x = aw; if (p.x > aw) p.x = 0;
         if (p.y < 0) p.y = ah; if (p.y > ah) p.y = 0;
-        aCtx.beginPath();
-        aCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        aCtx.fillStyle = `rgba(247, 203, 107, ${p.a})`;
-        aCtx.fill();
+        aCtx.beginPath(); aCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        aCtx.fillStyle = `rgba(247, 203, 107, ${p.a})`; aCtx.fill();
       }
       requestAnimationFrame(drawAurora);
     }
     drawAurora();
 
-    // ===== Complete 1st–8th Generation Family Data (Items 1–82) =====
     let familyData = {
       name: "শ্রী রাম সেবক",
       relation: "আদি পুরুষ",
@@ -467,7 +351,7 @@
                               name: "নীরদ", relation: "ছেলে",
                               children: [
                                 {
-                                  name: "অপু", relation: "ছেলে",
+                                  name: "অপু", relation: "ছেলে • সুরেন্দ্র-নীরদ শাখা",
                                   children: [
                                     { name: "সুদীপ্ত", relation: "ছেলে" },
                                     { name: "অমৃতা", relation: "মেয়ে" }
@@ -487,9 +371,15 @@
                           name: "রেবতী", relation: "সন্তান",
                           children: [
                             {
-                              name: "রাখাল", relation: "ছেলে",
+                              name: "রাখাল", relation: "ছেলে • রেবতী শাখা",
                               children: [
-                                { name: "অপু", relation: "ছেলে" },
+                                {
+                                  name: "অপু", relation: "ছেলে • রাখাল শাখা",
+                                  children: [
+                                    { name: "সুদীপ্ত", relation: "ছেলে" },
+                                    { name: "অমৃতা", relation: "মেয়ে" }
+                                  ]
+                                },
                                 {
                                   name: "তপু", relation: "ছেলে",
                                   children: [{ name: "প্রদীপ্ত", relation: "ছেলে" }]
@@ -554,10 +444,7 @@
                             { name: "৫ম মেয়ে", relation: "মেয়ে", status: "unnamed" }
                           ]
                         },
-                        {
-                          name: "পূজন", relation: "ছেলে",
-                          children: [{ name: "হ্যাপী", relation: "মেয়ে" }]
-                        },
+                        { name: "পূজন", relation: "ছেলে", children: [{ name: "হ্যাপী", relation: "মেয়ে" }] },
                         {
                           name: "সুকুমার", relation: "ছেলে",
                           children: [
@@ -587,21 +474,28 @@
       ]
     };
 
-    const CARD_W = 218, CARD_H = 92;
+    const CARD_W = 222, CARD_H = 94;
     const svg = d3.select("#canvas");
     const g = svg.append("g");
-    const zoom = d3.zoom().scaleExtent([0.18, 2.2]).on("zoom", (e) => {
+    const zoom = d3.zoom().scaleExtent([0.15, 2.2]).on("zoom", (e) => {
       g.attr("transform", e.transform);
       renderMinimap(e.transform);
     });
     svg.call(zoom);
 
-    const treeLayout = d3.tree().nodeSize([252, 172]);
-    let root, idSeq = 0, selectedNode = null, notesMap = JSON.parse(localStorage.getItem("dasFamilyNotes") || "{}");
+    const treeLayout = d3.tree().nodeSize([256, 176]);
+    let root, selectedNode = null, matchIndex = 0, matches = [];
+    let notesMap = JSON.parse(localStorage.getItem("dasFamilyNotes") || "{}");
+
+    function assignUniqueIds(node, path = "0") {
+      node.uid = path;
+      const kids = node.children || node._children || [];
+      kids.forEach((c, i) => assignUniqueIds(c, `${path}-${i}`));
+    }
 
     function initTree(data) {
-      idSeq = 0;
       root = d3.hierarchy(data);
+      assignUniqueIds(root);
       root.x0 = 0; root.y0 = 0;
       collapseDeep(root, 1);
       update(root);
@@ -625,7 +519,7 @@
       const t = d3.zoomIdentity
         .translate(innerWidth / 2 - d.x * scale, Math.max(165, innerHeight * 0.30) - d.y * scale)
         .scale(scale);
-      svg.transition().duration(650).ease(d3.easeCubicOut).call(zoom.transform, t);
+      svg.transition().duration(600).ease(d3.easeCubicOut).call(zoom.transform, t);
     }
 
     function setBreadcrumb(d) {
@@ -634,12 +528,12 @@
     }
 
     function update(source, query = "") {
-      const duration = 480;
+      const duration = 450;
       const treeData = treeLayout(root);
       const nodes = treeData.descendants();
       const links = treeData.links();
 
-      const link = g.selectAll("path.link").data(links, d => d.target.id || (d.target.id = ++idSeq));
+      const link = g.selectAll("path.link").data(links, d => d.target.uid);
       const linkEnter = link.enter().append("path").attr("class", "link")
         .attr("d", () => diagonal({ x: source.x0, y: source.y0 }, { x: source.x0, y: source.y0 }));
       link.merge(linkEnter).transition().duration(duration).ease(d3.easeCubicOut)
@@ -647,7 +541,7 @@
       link.exit().transition().duration(duration).ease(d3.easeCubicIn)
         .attr("d", () => diagonal({ x: source.x, y: source.y }, { x: source.x, y: source.y })).remove();
 
-      const node = g.selectAll("g.node").data(nodes, d => d.id || (d.id = ++idSeq));
+      const node = g.selectAll("g.node").data(nodes, d => d.uid);
       const nodeEnter = node.enter().append("g").attr("class", "node")
         .attr("transform", `translate(${source.x0},${source.y0})`).style("opacity", 0);
 
@@ -659,13 +553,13 @@
           const isOpen = !!d.children;
           const isFemale = (d.data.relation || "").includes("মেয়ে");
           const isUnclear = !!d.data.status;
-          const hasNote = !!notesMap[d.ancestors().reverse().map(a => a.data.name).join(">")];
+          const hasNote = !!notesMap[d.uid];
           return `
             <div class="card-wrap">
               <div class="member-card ${d.depth === 0 ? "is-root" : ""} ${isFemale ? "is-female" : ""} ${isUnclear ? "is-unclear" : ""}">
                 <div class="pill-row">
                   <span class="pill">প্রজন্ম ${d.depth + 1}</span>
-                  <span class="pill ${isFemale ? "rel-female" : ""} ${isUnclear ? "rel-unclear" : ""}">${d.data.relation || ""}</span>
+                  <span class="pill ${isFemale ? "rel-female" : ""} ${isUnclear ? "rel-unclear" : ""}">${(d.data.relation || "").split(" • ")[0]}</span>
                 </div>
                 <div class="member-name">${d.data.name}</div>
                 <div class="member-sub">${kids ? `শাখা: ${kids} • ${isOpen ? "বন্ধ" : "খুলুন"}` : (hasNote ? "📝 নোট আছে" : "তথ্য: ডান-ক্লিক")}</div>
@@ -699,7 +593,7 @@
         const kids = (d.children?.length || 0) + (d._children?.length || 0);
         const isMatch = query && d.data.name.toLowerCase().includes(query.toLowerCase());
         card.classList.toggle("is-match", !!isMatch);
-        card.classList.toggle("is-selected", selectedNode === d);
+        card.classList.toggle("is-selected", selectedNode?.uid === d.uid);
         if (kids > 0) {
           sub.textContent = `শাখা: ${kids} • ${d.children ? "বন্ধ" : "খুলুন"}`;
           if (badge) badge.textContent = d.children ? "−" : "+";
@@ -721,25 +615,22 @@
     function openModal(d) {
       selectedNode = d;
       setBreadcrumb(d);
-      const key = d.ancestors().reverse().map(a => a.data.name).join(">");
       document.getElementById("mPill").textContent = `প্রজন্ম #${d.depth + 1} • ${d.data.relation || ""}`;
       document.getElementById("mName").textContent = d.data.name;
       document.getElementById("mLineage").textContent = `বংশধারা: ${d.ancestors().reverse().map(a => a.data.name).join(" → ")}`;
-      document.getElementById("mNote").value = notesMap[key] || "";
+      document.getElementById("mNote").value = notesMap[d.uid] || "";
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
     document.getElementById("saveNoteBtn").onclick = () => {
       if (!selectedNode) return;
-      const key = selectedNode.ancestors().reverse().map(a => a.data.name).join(">");
-      notesMap[key] = document.getElementById("mNote").value.trim();
+      notesMap[selectedNode.uid] = document.getElementById("mNote").value.trim();
       localStorage.setItem("dasFamilyNotes", JSON.stringify(notesMap));
       document.getElementById("modalBackdrop").classList.remove("open");
       update(root, document.getElementById("searchInput").value.trim());
     };
     document.getElementById("closeModalBtn").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
 
-    // Minimap
     const mm = document.getElementById("minimap"), mmCtx = mm.getContext("2d");
     function renderMinimap(transform) {
       if (!root) return;
@@ -750,32 +641,41 @@
       const scale = Math.min(mm.width / (maxX - minX || 1), mm.height / (maxY - minY || 1));
       mmCtx.clearRect(0, 0, mm.width, mm.height);
       mmCtx.fillStyle = "#f7cb6b";
-      nodes.forEach(n => {
-        const px = (n.x - minX) * scale, py = (n.y - minY) * scale;
-        mmCtx.fillRect(px - 2, py - 1.5, 4, 3);
-      });
-      const vx = (-transform.x / transform.k - minX) * scale;
-      const vy = (-transform.y / transform.k - minY) * scale;
+      nodes.forEach(n => mmCtx.fillRect((n.x - minX) * scale - 2, (n.y - minY) * scale - 1.5, 4, 3));
+      const vx = (-transform.x / transform.k - minX) * scale, vy = (-transform.y / transform.k - minY) * scale;
       const vw = (innerWidth / transform.k) * scale, vh = (innerHeight / transform.k) * scale;
-      mmCtx.strokeStyle = "#38bdf8"; mmCtx.lineWidth = 1.4;
-      mmCtx.strokeRect(vx, vy, vw, vh);
+      mmCtx.strokeStyle = "#38bdf8"; mmCtx.lineWidth = 1.4; mmCtx.strokeRect(vx, vy, vw, vh);
     }
 
-    // Controls
-    document.getElementById("expandAllBtn").onclick = () => { expandAll(root); update(root); centerOn(root, 0.34); };
-    document.getElementById("collapseBtn").onclick = () => { collapseDeep(root, 1); update(root); centerOn(root, 1.0); };
+    document.getElementById("expandAllBtn").onclick = () => { expandAll(root); update(root, document.getElementById("searchInput").value.trim()); centerOn(root, 0.25); };
+    document.getElementById("collapseBtn").onclick = () => { collapseDeep(root, 1); update(root, document.getElementById("searchInput").value.trim()); centerOn(root, 1.0); };
     document.getElementById("resetBtn").onclick = () => centerOn(selectedNode || root, 1.0);
     document.getElementById("zoomInBtn").onclick = () => svg.transition().duration(260).call(zoom.scaleBy, 1.25);
     document.getElementById("zoomOutBtn").onclick = () => svg.transition().duration(260).call(zoom.scaleBy, 0.8);
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
+    const searchInput = document.getElementById("searchInput");
+    const matchBadge = document.getElementById("matchBadge");
+    searchInput.addEventListener("input", (e) => {
       const q = e.target.value.trim();
-      if (q) {
-        expandAll(root);
-        update(root, q);
-        const found = root.descendants().find(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
-        if (found) { selectedNode = found; setBreadcrumb(found); centerOn(found, 1.0); }
-      } else update(root, "");
+      if (!q) { matches = []; matchBadge.classList.remove("show"); update(root, ""); return; }
+      expandAll(root);
+      update(root, q);
+      matches = root.descendants().filter(d => d.data.name.toLowerCase().includes(q.toLowerCase()));
+      matchIndex = 0;
+      if (matches.length) {
+        matchBadge.textContent = `${matches.length}টি মিল (Enter: পরেরটি)`;
+        matchBadge.classList.add("show");
+        selectedNode = matches[0]; setBreadcrumb(selectedNode); centerOn(selectedNode, 1.0); update(root, q);
+      } else {
+        matchBadge.textContent = "পাওয়া যায়নি"; matchBadge.classList.add("show");
+      }
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && matches.length) {
+        matchIndex = (matchIndex + 1) % matches.length;
+        selectedNode = matches[matchIndex]; setBreadcrumb(selectedNode); centerOn(selectedNode, 1.0);
+        update(root, searchInput.value.trim());
+      }
     });
 
     document.getElementById("exportJsonBtn").onclick = () => {
@@ -787,8 +687,7 @@
       familyData = JSON.parse(await file.text()); initTree(familyData);
     });
     document.getElementById("exportPngBtn").onclick = () => {
-      const svgClone = svg.node().cloneNode(true);
-      const xml = new XMLSerializer().serializeToString(svgClone);
+      const xml = new XMLSerializer().serializeToString(svg.node().cloneNode(true));
       const img = new Image();
       img.onload = () => {
         const c = document.createElement("canvas"); c.width = innerWidth; c.height = innerHeight;
