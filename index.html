@@ -391,15 +391,23 @@
       }
     }
 
-    function compressImage(file, cb){
+function compressImage(file, cb, opts = {}){
+      const maxDim = opts.maxDim || 1280;
+      const quality = opts.quality || 0.9;
       const r = new FileReader();
       r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const max=480, ratio=Math.min(1,max/Math.max(img.width,img.height));
-          const c=document.createElement("canvas"); c.width=Math.round(img.width*ratio); c.height=Math.round(img.height*ratio);
-          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-          cb(c.toDataURL("image/jpeg",.78));
+          const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * ratio);
+          c.height = Math.round(img.height * ratio);
+          const ctx = c.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+          cb(outType === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", quality));
         };
         img.src = r.result;
       };
@@ -598,7 +606,7 @@
     document.getElementById("uploadFamPhotoBtn").onclick=()=>{
       const f=document.getElementById("famPhotoInput").files[0];if(!f)return;
       const cap=document.getElementById("famCaptionInput").value.trim();
-      compressImage(f,src=>{galleryList.unshift({src,caption:cap});saveAll();renderGallery();});
+      compressImage(f,src=>{galleryList.unshift({src,caption:cap});saveAll();renderGallery();},{maxDim:1600,quality:0.92});
     };
 
     function renderOpinions(){
