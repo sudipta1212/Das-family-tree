@@ -377,6 +377,96 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::after, #diyaEmbers, #petalShower, .lotus-ripple { display: none !important; }
 }
+    /* ===== Premium Features UI (Without JSON Backup) ===== */
+.premium-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Tiro Bangla', serif;
+  font-size: 24px;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.smart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+}
+.smart-toolbar input {
+  flex: 1 1 220px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(6,12,26,.85);
+  color: #fff;
+  font-family: inherit;
+}
+.search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+}
+.search-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--gold-soft);
+  color: var(--gold);
+  font-size: 12px;
+  cursor: pointer;
+}
+.diff-box {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(6,12,26,.65);
+  border: 1px dashed rgba(246,201,104,.35);
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.diff-box del { color: #fb7185; margin-right: 6px; }
+.diff-box ins { color: #34d399; text-decoration: none; font-weight: 600; }
+
+.qr-preview-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fffdf8;
+  color: #111b2e;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--gold);
+}
+
+@media print {
+  header, footer, .smart-toolbar, .panel, #diyaEmbers, #petalShower, #sacredToast { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .arrow-tree-wrap { border: none !important; background: #fff !important; }
+}
   </style>
 </head>
 <body>
@@ -1109,6 +1199,170 @@ if (typeof _origSelfApprove === "function") {
     }
   };
 }
+    // ===== Premium Features Engine (Without JSON Backup) =====
+(function initPremiumFeatures() {
+  const mainEl = document.querySelector("main");
+  if (!mainEl || document.getElementById("premiumStatsBar")) return;
+
+  // 1. Live Stats Strip + Smart Search + QR/Print Toolbar
+  const statsBar = document.createElement("div");
+  statsBar.id = "premiumStatsBar";
+  statsBar.className = "premium-bar";
+  statsBar.innerHTML = `
+    <div class="stat-card"><div class="stat-num" id="stTotal">0</div><div class="stat-label">মোট সদস্য</div></div>
+    <div class="stat-card"><div class="stat-num" id="stPhotos">0</div><div class="stat-label">ছবিযুক্ত প্রোফাইল</div></div>
+    <div class="stat-card"><div class="stat-num" id="stGens">0</div><div class="stat-label">প্রজন্ম</div></div>
+    <div class="stat-card"><div class="stat-num" id="stPending">0</div><div class="stat-label">পেন্ডিং অনুমোদন</div></div>
+  `;
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "smart-toolbar";
+  toolbar.innerHTML = `
+    <input type="search" id="smartTreeSearch" placeholder="দ্রুত সদস্য খুঁজুন (যেমন: সুদীপ্ত, রাখাল, ব্রজরাম)..." />
+    <button type="button" class="tab-btn" id="memberQrBtn">সদস্যের QR / লিংক</button>
+    <button type="button" class="tab-btn" id="printTreeBtn">প্রিন্ট ট্রি</button>
+    <div class="search-results" id="smartSearchResults"></div>
+  `;
+  mainEl.prepend(toolbar);
+  mainEl.prepend(statsBar);
+
+  function countStats(node, depth = 1, acc = { total: 0, photos: 0, maxDepth: 1 }) {
+    acc.total += 1;
+    if (node.photo) acc.photos += 1;
+    if (depth > acc.maxDepth) acc.maxDepth = depth;
+    (node.children || []).forEach((c) => countStats(c, depth + 1, acc));
+    return acc;
+  }
+
+  function animateNumber(el, target) {
+    if (!el) return;
+    const start = Number(el.textContent) || 0;
+    const dur = 450;
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function findPathToId(node, targetId, path = []) {
+    const next = [...path, node];
+    if (node.id === targetId) return next;
+    for (const c of (node.children || [])) {
+      const found = findPathToId(c, targetId, next);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function refreshStats() {
+    if (typeof approvedTree === "undefined") return;
+    const s = countStats(approvedTree);
+    animateNumber(document.getElementById("stTotal"), s.total);
+    animateNumber(document.getElementById("stPhotos"), s.photos);
+    animateNumber(document.getElementById("stGens"), s.maxDepth);
+    animateNumber(document.getElementById("stPending"), (pendingQueue || []).length);
+  }
+
+  // Search handler
+  const searchInp = document.getElementById("smartTreeSearch");
+  const resultsBox = document.getElementById("smartSearchResults");
+  searchInp.addEventListener("input", () => {
+    const q = searchInp.value.trim().toLowerCase();
+    if (!q) { resultsBox.innerHTML = ""; return; }
+    const matches = flattenNodes(approvedTree)
+      .filter((n) => (n.name || "").toLowerCase().includes(q) || (n.address || "").toLowerCase().includes(q))
+      .slice(0, 8);
+    resultsBox.innerHTML = matches.length
+      ? matches.map((m) => `<button type="button" class="search-chip" data-id="${m.id}">${m.name}</button>`).join("")
+      : `<span style="font-size:12px;color:var(--muted);">কোনো সদস্য পাওয়া যায়নি।</span>`;
+    resultsBox.querySelectorAll(".search-chip").forEach((btn) => {
+      btn.onclick = () => {
+        const path = findPathToId(approvedTree, btn.dataset.id);
+        if (!path) return;
+        selectedPath = path;
+        document.querySelector('.tab-btn[data-sec="treeSec"]')?.click();
+        renderTreeSection();
+        if (typeof showSacredToast === "function") showSacredToast(`${path[path.length - 1].name} সিলেক্ট হয়েছে`);
+      };
+    });
+  });
+
+  // Member Shareable Link + QR Box
+  document.getElementById("memberQrBtn").onclick = () => {
+    const cur = selectedPath?.[selectedPath.length - 1] || approvedTree;
+    const url = `${location.origin}${location.pathname}?member=${encodeURIComponent(cur.id)}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+    const box = document.getElementById("greetingBox");
+    if (box) {
+      box.innerHTML = `
+        <div class="panel" style="margin-top:14px;text-align:center;">
+          <h3 style="color:var(--gold);margin-bottom:6px;">${cur.name} — শেয়ার লিংক ও QR</h3>
+          <div style="font-size:12px;color:var(--muted);word-break:break-all;">${url}</div>
+          <div class="qr-preview-box">
+            <img src="${qrUrl}" alt="QR Code" width="180" height="180" />
+            <span style="font-size:12px;font-weight:700;">ক্লিপবোর্ডে লিংক কপি হয়েছে</span>
+          </div>
+        </div>
+      `;
+      document.querySelector('.tab-btn[data-sec="approvalSec"]')?.click();
+    }
+  };
+
+  // Print view
+  document.getElementById("printTreeBtn").onclick = () => {
+    document.querySelector('.tab-btn[data-sec="arrowTreeSec"]')?.click();
+    renderArrowTree(true);
+    setTimeout(() => window.print(), 250);
+  };
+
+  // 2. Diff Preview inside Approve List
+  const _origRenderApprovals = window.renderApprovals;
+  if (typeof _origRenderApprovals === "function") {
+    window.renderApprovals = function () {
+      _origRenderApprovals();
+      const items = document.querySelectorAll("#pendingList .queue-item");
+      items.forEach((el, idx) => {
+        const req = pendingQueue[idx];
+        if (!req || el.querySelector(".diff-box")) return;
+        const oldNode = findNodeById(approvedTree, req.targetId) || {};
+        const diff = document.createElement("div");
+        diff.className = "diff-box";
+        diff.innerHTML = `
+          <div><strong>নাম:</strong> <del>${oldNode.name || "—"}</del> <ins>${req.fullName || "—"}</ins></div>
+          <div><strong>সঙ্গী:</strong> <del>${oldNode.spouse || "—"}</del> <ins>${req.spouse || "—"}</ins></div>
+          <div><strong>সন্তান সংখ্যা:</strong> <del>${(oldNode.children || []).length}</del> <ins>${(req.kids || []).length}</ins></div>
+        `;
+        el.appendChild(diff);
+      });
+    };
+  }
+
+  // Deep-link ?member= support
+  const params = new URLSearchParams(location.search);
+  const memberId = params.get("member");
+  if (memberId) {
+    const foundPath = findPathToId(approvedTree, memberId);
+    if (foundPath) {
+      selectedPath = foundPath;
+      renderTreeSection();
+    }
+  }
+
+  // Hook renderTreeSection to keep stats fresh
+  const _origRenderTreeSection = window.renderTreeSection;
+  if (typeof _origRenderTreeSection === "function") {
+    window.renderTreeSection = function () {
+      _origRenderTreeSection();
+      refreshStats();
+    };
+  }
+
+  refreshStats();
+})();
   </script>
 </body>
 </html>
