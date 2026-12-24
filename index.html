@@ -402,6 +402,8 @@
           if(document.getElementById("gallerySec").classList.contains("active")) renderGallery();
           if(document.getElementById("opinionSec").classList.contains("active")) renderOpinions();
           if(document.getElementById("approvalSec").classList.contains("active")) renderApprovals();
+          pulseVisibleCards();
+          showToast("নতুন ফ্যামিলি আপডেট সিঙ্ক হয়েছে");
         }
         setSyncStatus("Firebase লাইভ সিঙ্ক সক্রিয়");
       }catch(e){
@@ -409,7 +411,51 @@
       }
     }
     setInterval(pullCloud, 10000);
+function showToast(text){
+      const el = document.getElementById("toastBanner");
+      if(!el) return;
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
 
+    function pulseVisibleCards(){
+      document.querySelectorAll(".member-item.active, .photo-card, .opinion-card").forEach(el => {
+        el.classList.remove("sync-pulse");
+        void el.offsetWidth;
+        el.classList.add("sync-pulse");
+      });
+    }
+
+    function findPathToNode(node, query, trail = []){
+      const hit = (node.name || "").toLowerCase().includes(query);
+      const nextTrail = [...trail, node];
+      if(hit) return nextTrail;
+      for(const child of (node.children || [])){
+        const found = findPathToNode(child, query, nextTrail);
+        if(found) return found;
+      }
+      return null;
+    }
+
+    document.getElementById("treeQuickSearch")?.addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      if(!q) return;
+      const path = findPathToNode(approvedTree, q);
+      if(path){
+        selectedPath = path;
+        renderTreeSection();
+        pulseVisibleCards();
+      }
+    });
+
+    document.getElementById("clearTreeSearchBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("treeQuickSearch");
+      if(inp) inp.value = "";
+      selectedPath = [approvedTree];
+      renderTreeSection();
+    });
     function saveAll(msgEl){
       try{
         const now = Date.now();
@@ -591,16 +637,30 @@ function compressImage(file, cb, opts = {}){
       const quote=QUOTES[Math.floor(Math.random()*QUOTES.length)];
       document.getElementById("greetingBox").innerHTML=`<div class="quote-card"><h3>ধন্যবাদ, ${item.fullName}!</h3><p style="font-size:13.5px;margin-top:4px;">আপনার শেয়ার করা তথ্য বংশানুক্রম ট্রি-তে যুক্ত হয়েছে।</p><blockquote style="margin:10px 0;">${quote}</blockquote><button class="action-btn" onclick="navigator.clipboard?.writeText('ধন্যবাদ ${item.fullName}! ${quote}')">বার্তা কপি করুন</button></div>`;
     };
+    function buildArrowNode(n, isRoot = false, expandAll = false){
+  const wrap = document.createElement("div");
+  wrap.className = "tree-node" + (isRoot ? " root-node" : "");
+  const chip = document.createElement("div");
+  chip.className = "tree-chip";
+  const hasKids = !!(n.children && n.children.length);
+  chip.innerHTML = `${avatarEl(n.photo, n.name, "avatar")}<span>${n.name}</span>${hasKids ? `<span style="color:#b45309;font-weight:700;">→ (${n.children.length})</span>` : ""}`;
 
-    function buildArrowNode(n,isRoot=false,expandAll=false){
-      const wrap=document.createElement("div"); wrap.className="tree-node"+(isRoot?" root-node":"");
-      const chip=document.createElement("div"); chip.className="tree-chip";
-      const hasKids=!!(n.children&&n.children.length);
-      chip.innerHTML=`${avatarEl(n.photo,n.name,"avatar")}<span>${n.name}</span>${hasKids?`<span style="color:#b45309;font-weight:700;">→ (${n.children.length})</span>`:""}`;
-      const kidsWrap=document.createElement("div"); kidsWrap.style.display=expandAll||isRoot?"block":"none";
-      if(hasKids){n.children.forEach(c=>kidsWrap.appendChild(buildArrowNode(c,false,expandAll)));chip.onclick=()=>{kidsWrap.style.display=kidsWrap.style.display==="none"?"block":"none";};}
-      wrap.appendChild(chip); if(hasKids) wrap.appendChild(kidsWrap); return wrap;
-    }
+  const kidsOuter = document.createElement("div");
+  kidsOuter.className = "tree-kids" + (expandAll || isRoot ? " open" : "");
+  const kidsInner = document.createElement("div");
+
+  if(hasKids){
+    n.children.forEach(c => kidsInner.appendChild(buildArrowNode(c, false, expandAll)));
+    chip.onclick = () => {
+      kidsOuter.classList.toggle("open");
+      chip.classList.toggle("sync-pulse");
+    };
+  }
+  kidsOuter.appendChild(kidsInner);
+  wrap.appendChild(chip);
+  if(hasKids) wrap.appendChild(kidsOuter);
+  return wrap;
+}
     function renderArrowTree(expandAll=false){const c=document.getElementById("arrowTreeContainer");c.innerHTML="";c.appendChild(buildArrowNode(approvedTree,true,expandAll));}
     document.getElementById("expandArrowBtn").onclick=()=>renderArrowTree(true);
     document.getElementById("collapseArrowBtn").onclick=()=>renderArrowTree(false);
