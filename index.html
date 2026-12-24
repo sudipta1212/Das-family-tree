@@ -120,6 +120,144 @@
       transform:translateY(24px);opacity:0;pointer-events:none;transition:.3s ease;
     }
     .toast-banner.show{transform:translateY(0);opacity:1}
+    /* ===== Sanatan Heritage Premium Animations ===== */
+@keyframes pradeepGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(246, 201, 104, 0.35), 0 0 18px rgba(214, 152, 43, 0.32);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(246, 201, 104, 0), 0 0 28px rgba(255, 233, 168, 0.58);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes rangoliSweep {
+  0% { transform: translateX(-140%) rotate(12deg); opacity: 0; }
+  35% { opacity: 0.28; }
+  70% { opacity: 0.12; }
+  100% { transform: translateX(240%) rotate(12deg); opacity: 0; }
+}
+
+@keyframes padmaReveal {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(3px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes syncRing {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+  100% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+}
+
+@keyframes sacredHighlight {
+  0% { background: rgba(246, 201, 104, 0.42); box-shadow: 0 0 24px rgba(246, 201, 104, 0.55); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+/* Subtle Alpona / Mandap aura behind body */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.14;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(246, 201, 104, 0.24) 0 2px, transparent 3px),
+    repeating-conic-gradient(from 0deg, rgba(246, 201, 104, 0.14) 0deg 10deg, transparent 10deg 30deg);
+  background-size: 180px 180px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+}
+
+.om {
+  animation: pradeepGlow 3.6s ease-in-out infinite;
+  position: relative;
+}
+
+.panel, .detail-card, .photo-card, .quote-card, .arrow-tree-wrap {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+.panel::after, .detail-card::after, .quote-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -40%;
+  width: 45%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 233, 168, 0.22), transparent);
+  transform: translateX(-140%) rotate(12deg);
+  pointer-events: none;
+}
+
+.panel:hover::after, .detail-card:hover::after, .quote-card:hover::after {
+  animation: rangoliSweep 1.15s ease forwards;
+}
+
+.panel:hover, .detail-card:hover, .photo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(246, 201, 104, 0.65);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), 0 0 18px rgba(246, 201, 104, 0.14);
+}
+
+.section.active {
+  animation: padmaReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.member-item, .tree-chip, .tab-btn, .action-btn, .primary-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.member-item:hover, .tree-chip:hover {
+  transform: translateX(3px) scale(1.015);
+  box-shadow: 0 8px 20px rgba(246, 201, 104, 0.22);
+}
+
+/* Smooth Arrow Tree Accordion */
+.arrow-children {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+.arrow-children > div { overflow: hidden; }
+.arrow-children.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sync-pulse { animation: syncRing 1.4s ease-out 2; }
+.sacred-flash { animation: sacredHighlight 2.2s ease-out; }
+
+/* Sacred Toast */
+#sacredToast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 95;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(22, 36, 72, 0.96), rgba(10, 18, 38, 0.98));
+  border: 1.5px solid var(--gold);
+  color: #fff6dc;
+  font-size: 13px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 20px rgba(246, 201, 104, 0.25);
+  transform: translateY(24px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+#sacredToast.show { transform: translateY(0) scale(1); opacity: 1; }
+
+#lightbox.open img {
+  animation: padmaReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
   </style>
 </head>
 <body>
@@ -726,6 +864,65 @@ function compressImage(file, cb, opts = {}){
     document.getElementById("pendingBadge").textContent = pendingQueue.length;
     renderTreeSection();
     pullCloud();
+    // Sacred Toast Notification
+(function initSacredToast() {
+  if (document.getElementById("sacredToast")) return;
+  const toast = document.createElement("div");
+  toast.id = "sacredToast";
+  document.body.appendChild(toast);
+})();
+
+function showSacredToast(message) {
+  const toast = document.getElementById("sacredToast");
+  if (!toast) return;
+  toast.innerHTML = `🪔 ${message}`;
+  toast.classList.add("show");
+  clearTimeout(window.__sacredToastTimer);
+  window.__sacredToastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+// Upgrade buildArrowNode to animate smoothly
+const _origBuildArrowNode = window.buildArrowNode;
+if (typeof buildArrowNode === "function") {
+  window.buildArrowNode = function (n, isRoot = false, expandAll = false) {
+    const wrap = document.createElement("div");
+    wrap.className = "tree-node" + (isRoot ? " root-node" : "");
+    const chip = document.createElement("div");
+    chip.className = "tree-chip";
+    const hasKids = !!(n.children && n.children.length);
+    chip.innerHTML = `${avatarEl(n.photo, n.name, "avatar")}<span>${n.name}</span>${
+      hasKids ? `<span style="color:#b45309;font-weight:700;">→ (${n.children.length})</span>` : ""
+    }`;
+
+    const drawer = document.createElement("div");
+    drawer.className = "arrow-children" + (expandAll || isRoot ? " open" : "");
+    const inner = document.createElement("div");
+
+    if (hasKids) {
+      n.children.forEach((c) => inner.appendChild(buildArrowNode(c, false, expandAll)));
+      chip.onclick = () => drawer.classList.toggle("open");
+    }
+
+    drawer.appendChild(inner);
+    wrap.appendChild(chip);
+    if (hasKids) wrap.appendChild(drawer);
+    return wrap;
+  };
+}
+
+// Pulse sync status on cloud update
+const _origSetSyncStatus = window.setSyncStatus;
+if (typeof setSyncStatus === "function") {
+  window.setSyncStatus = function (text, isErr = false) {
+    _origSetSyncStatus(text, isErr);
+    const el = document.getElementById("syncStatus");
+    if (el && !isErr) {
+      el.classList.remove("sync-pulse");
+      void el.offsetWidth;
+      el.classList.add("sync-pulse");
+    }
+  };
+}
   </script>
 </body>
 </html>
