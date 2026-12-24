@@ -90,6 +90,36 @@
     footer{margin:26px 18px 22px;padding:18px;border-radius:20px;background:var(--panel);border:1px solid var(--gold-soft);text-align:center}
     .creator-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:10px}
     .note-box{font-size:13px;color:#fde68a;background:rgba(246,201,104,.1);border:1px dashed rgba(246,201,104,.4);border-radius:12px;padding:10px 14px;display:inline-block}
+    .sync-pulse{
+      animation: syncGlow 1.8s ease-out 2;
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(246,201,104,.35) !important;
+    }
+    @keyframes syncGlow{
+      0%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,201,104,.6)}
+      50%{transform:scale(1.02);box-shadow:0 0 0 10px rgba(246,201,104,0)}
+      100%{transform:scale(1);box-shadow:0 0 0 0 rgba(246,201,104,0)}
+    }
+    .tree-kids{
+      display:grid;
+      grid-template-rows:0fr;
+      opacity:0;
+      transition:grid-template-rows .32s ease,opacity .28s ease;
+    }
+    .tree-kids.open{grid-template-rows:1fr;opacity:1}
+    .tree-kids > div{overflow:hidden}
+    .tree-search-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .tree-search-row input{
+      flex:1;min-width:220px;padding:8px 12px;border-radius:11px;
+      border:1px solid var(--gold-soft);background:#060c1a;color:#fff;font-family:inherit;
+    }
+    .toast-banner{
+      position:fixed;right:18px;bottom:18px;z-index:95;
+      padding:10px 15px;border-radius:14px;background:var(--panel-2);
+      border:1.5px solid var(--gold);color:var(--gold);font-size:13px;font-weight:600;
+      transform:translateY(24px);opacity:0;pointer-events:none;transition:.3s ease;
+    }
+    .toast-banner.show{transform:translateY(0);opacity:1}
   </style>
 </head>
 <body>
