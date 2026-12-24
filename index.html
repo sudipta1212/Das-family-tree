@@ -258,6 +258,125 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+    /* ===== Extra Sanatan Heritage Premium Animations ===== */
+@keyframes chakraRotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes emberFloat {
+  0% { transform: translate3d(0, 100vh, 0) scale(0.4); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.35; }
+  100% { transform: translate3d(28px, -14vh, 0) scale(1.1); opacity: 0; }
+}
+
+@keyframes lineageFlow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 220%; }
+}
+
+@keyframes petalFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(520deg); opacity: 0; }
+}
+
+@keyframes rippleExpand {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(4.5); opacity: 0; }
+}
+
+/* Rotating Sacred Chakra behind the portal */
+body::after {
+  content: "";
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  width: min(86vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.08;
+  background:
+    radial-gradient(circle, transparent 62%, rgba(246, 201, 104, 0.45) 63%, transparent 64.5%),
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(246, 201, 104, 0.45) 0deg 2deg,
+      transparent 2deg 15deg
+    );
+  animation: chakraRotate 95s linear infinite;
+}
+
+/* Animated golden lineage line on Arrow Tree branches */
+.tree-node {
+  border-left: 2px solid transparent;
+  border-image: linear-gradient(180deg, var(--gold), rgba(246, 201, 104, 0.12)) 1;
+}
+
+/* Subtle 3D sheen on cards */
+.member-item.active {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 12px 28px rgba(246, 201, 104, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Golden embers layer */
+#diyaEmbers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+.diya-ember {
+  position: absolute;
+  bottom: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, var(--gold) 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(246, 201, 104, 0.85);
+  animation: emberFloat var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+/* Click ripple */
+.lotus-ripple {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 201, 104, 0.85);
+  background: radial-gradient(circle, rgba(255, 233, 168, 0.35), transparent 70%);
+  pointer-events: none;
+  z-index: 99;
+  animation: rippleExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Festive petal shower on approval */
+#petalShower {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+.sacred-petal {
+  position: absolute;
+  top: -24px;
+  width: 12px;
+  height: 16px;
+  border-radius: 80% 0 80% 20%;
+  background: linear-gradient(135deg, #ffe699, #fb7185);
+  box-shadow: 0 0 8px rgba(246, 201, 104, 0.45);
+  animation: petalFall var(--dur, 3.2s) ease-in var(--delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after, #diyaEmbers, #petalShower, .lotus-ripple { display: none !important; }
+}
   </style>
 </head>
 <body>
@@ -920,6 +1039,73 @@ if (typeof setSyncStatus === "function") {
       el.classList.remove("sync-pulse");
       void el.offsetWidth;
       el.classList.add("sync-pulse");
+    }
+  };
+}
+    // 1. Floating golden diya embers
+(function spawnDiyaEmbers() {
+  if (document.getElementById("diyaEmbers")) return;
+  const layer = document.createElement("div");
+  layer.id = "diyaEmbers";
+  const count = window.innerWidth < 640 ? 10 : 20;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span");
+    dot.className = "diya-ember";
+    dot.style.left = Math.random() * 100 + "%";
+    dot.style.setProperty("--dur", (9 + Math.random() * 9).toFixed(1) + "s");
+    dot.style.setProperty("--delay", (-Math.random() * 12).toFixed(1) + "s");
+    const size = 3 + Math.random() * 4;
+    dot.style.width = size + "px";
+    dot.style.height = size + "px";
+    layer.appendChild(dot);
+  }
+  document.body.appendChild(layer);
+})();
+
+// 2. Lotus ripple on click/tap
+document.addEventListener("pointerdown", (e) => {
+  if (e.button !== undefined && e.button !== 0) return;
+  const ripple = document.createElement("span");
+  ripple.className = "lotus-ripple";
+  ripple.style.left = e.clientX + "px";
+  ripple.style.top = e.clientY + "px";
+  document.body.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+});
+
+// 3. Mangal petal shower on selfApprove
+function triggerPetalShower() {
+  let box = document.getElementById("petalShower");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "petalShower";
+    document.body.appendChild(box);
+  }
+  box.innerHTML = "";
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement("span");
+    p.className = "sacred-petal";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.setProperty("--drift", ((Math.random() - 0.5) * 160).toFixed(0) + "px");
+    p.style.setProperty("--dur", (2.4 + Math.random() * 1.8).toFixed(2) + "s");
+    p.style.setProperty("--delay", (Math.random() * 0.6).toFixed(2) + "s");
+    if (i % 3 === 0) p.style.background = "linear-gradient(135deg, #fff1b8, #f59e0b)";
+    box.appendChild(p);
+  }
+  setTimeout(() => { box.innerHTML = ""; }, 4800);
+}
+
+const _origSelfApprove = window.selfApprove;
+if (typeof _origSelfApprove === "function") {
+  window.selfApprove = function (idx) {
+    const beforeLen = Array.isArray(pendingQueue) ? pendingQueue.length : 0;
+    _origSelfApprove(idx);
+    const afterLen = Array.isArray(pendingQueue) ? pendingQueue.length : 0;
+    if (afterLen < beforeLen) {
+      triggerPetalShower();
+      if (typeof showSacredToast === "function") {
+        showSacredToast("নতুন তথ্য বংশানুক্রমে যুক্ত হয়েছে!");
+      }
     }
   };
 }
