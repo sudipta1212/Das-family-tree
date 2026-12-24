@@ -98,7 +98,7 @@
       <div class="om">ॐ</div>
       <div>
         <h1>বংশানুক্রম পোর্টাল</h1>
-        <p id="syncStatus">ডিভাইস-লোকাল স্টোরেজ (অন্য ফোনে লাইভ সিঙ্কের জন্য ক্লাউড ডাটাবেস প্রয়োজন)</p>
+        <p id="syncStatus">Firebase লাইভ সিঙ্ক চালু হচ্ছে...</p>
       </div>
     </div>
     <div class="nav-tabs">
@@ -245,9 +245,10 @@
   </footer>
 
   <script>
+    const FIREBASE_DB_URL = "https://das-family-tree-default-rtdb.asia-southeast1.firebasedatabase.app/familyData.json";
     const ADMIN_EMAIL = "sudipta.das.contact@example.com";
     const REQUIRED_CODE = "2026";
-    const TREE_KEY = "dasFamilyTreeV5", PENDING_KEY = "dasFamilyPendingV5", GALLERY_KEY = "dasFamilyGalleryV5", OPINION_KEY = "dasFamilyOpinionsV5";
+    const TREE_KEY = "dasFamilyTreeV6", PENDING_KEY = "dasFamilyPendingV6", GALLERY_KEY = "dasFamilyGalleryV6", OPINION_KEY = "dasFamilyOpinionsV6";
     const QUOTES = [
       "“শিকড় যত গভীর হয়, বংশের ছায়া ততই শীতল ও বিস্তৃত হয়।”",
       "“ইতিহাস কেবল অতীত নয়; প্রতিটি প্রজন্মের ভালোবাসায় তা বেঁচে থাকে।”",
@@ -304,8 +305,15 @@
     let pendingQueue = safeLoad(PENDING_KEY, []);
     let galleryList  = safeLoad(GALLERY_KEY, []);
     let opinions     = safeLoad(OPINION_KEY, []);
+    let lastUpdatedAt = 0;
     let selectedPath = [approvedTree];
     let draftPhoto=null, draftSpousePhoto=null, draftKidsRows=[], verifiedParentAnswer="";
+
+    function setSyncStatus(text, isErr=false){
+      const el = document.getElementById("syncStatus");
+      el.textContent = text;
+      el.style.color = isErr ? "#f87171" : "#a8b9d8";
+    }
 
     function openLightbox(src, caption=""){
       if(!src) return alert("এই ছবির কোনো ফাইল এখনো আপলোড করা হয়নি।");
@@ -316,13 +324,66 @@
     document.getElementById("closeLightboxBtn").onclick = () => document.getElementById("lightbox").classList.remove("open");
     addEventListener("keydown", e => { if(e.key==="Escape") document.getElementById("lightbox").classList.remove("open"); });
 
+    async function pushCloud(updatedAt){
+      try{
+        const res = await fetch(FIREBASE_DB_URL, {
+          method:"PUT",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ tree:approvedTree, pending:pendingQueue, gallery:galleryList, opinions, updatedAt })
+        });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        setSyncStatus("Firebase লাইভ সিঙ্ক আপডেটেড");
+      }catch(e){
+        setSyncStatus("ক্লাউডে পাঠানো যায়নি (" + e.message + ")—লোকাল সেভ আছে", true);
+      }
+    }
+
+    async function pullCloud(){
+      try{
+        const res = await fetch(FIREBASE_DB_URL, { cache:"no-store" });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if(!remote || !remote.tree){
+          setSyncStatus("Firebase যুক্ত আছে—প্রথম আপডেটের অপেক্ষায়");
+          return;
+        }
+        const remoteTime = Number(remote.updatedAt || 0);
+        if(remoteTime > lastUpdatedAt){
+          lastUpdatedAt = remoteTime;
+          approvedTree = remote.tree;
+          pendingQueue = Array.isArray(remote.pending) ? remote.pending : [];
+          galleryList  = Array.isArray(remote.gallery) ? remote.gallery : [];
+          opinions     = Array.isArray(remote.opinions) ? remote.opinions : [];
+          localStorage.setItem(TREE_KEY, JSON.stringify(approvedTree));
+          localStorage.setItem(PENDING_KEY, JSON.stringify(pendingQueue));
+          localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryList));
+          localStorage.setItem(OPINION_KEY, JSON.stringify(opinions));
+          document.getElementById("pendingBadge").textContent = pendingQueue.length;
+          selectedPath = [approvedTree];
+          renderTreeSection();
+          if(document.getElementById("arrowTreeSec").classList.contains("active")) renderArrowTree(true);
+          if(document.getElementById("detailsSec").classList.contains("active")) renderDetails();
+          if(document.getElementById("gallerySec").classList.contains("active")) renderGallery();
+          if(document.getElementById("opinionSec").classList.contains("active")) renderOpinions();
+          if(document.getElementById("approvalSec").classList.contains("active")) renderApprovals();
+        }
+        setSyncStatus("Firebase লাইভ সিঙ্ক সক্রিয়");
+      }catch(e){
+        setSyncStatus("লাইভ সিঙ্ক সংযোগ সমস্যা (" + e.message + ")", true);
+      }
+    }
+    setInterval(pullCloud, 10000);
+
     function saveAll(msgEl){
       try{
+        const now = Date.now();
+        lastUpdatedAt = now;
         localStorage.setItem(TREE_KEY, JSON.stringify(approvedTree));
         localStorage.setItem(PENDING_KEY, JSON.stringify(pendingQueue));
         localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryList));
         localStorage.setItem(OPINION_KEY, JSON.stringify(opinions));
         document.getElementById("pendingBadge").textContent = pendingQueue.length;
+        pushCloud(now);
         return true;
       }catch{
         if(msgEl){ msgEl.textContent="স্টোরেজ সীমা ছাড়িয়ে গেছে—ছোট ছবি দিন।"; msgEl.classList.add("err"); }
@@ -558,7 +619,9 @@
     };
     document.getElementById("copyWrongEmailBtn").onclick=()=>navigator.clipboard?.writeText(buildWrongText());
 
-    saveAll(); renderTreeSection();
+    document.getElementById("pendingBadge").textContent = pendingQueue.length;
+    renderTreeSection();
+    pullCloud();
   </script>
 </body>
 </html>
