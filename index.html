@@ -467,6 +467,132 @@ body::after {
   body { background: #fff !important; color: #000 !important; }
   .arrow-tree-wrap { border: none !important; background: #fff !important; }
 }
+   /* ===== Lineage Discovery, Filters, Timeline & Heritage Score ===== */
+.heritage-card {
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.heritage-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.heritage-head h3 {
+  font-family: 'Tiro Bangla', serif;
+  color: var(--gold);
+  font-size: 18px;
+}
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border: 1px solid rgba(246, 201, 104, 0.25);
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-2), #ffe9a8, var(--ok));
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.filter-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-soft);
+  background: rgba(6, 12, 26, 0.72);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.filter-chip.active, .filter-chip:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-2));
+  color: #091022;
+  border-color: var(--gold);
+}
+
+.rel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+}
+@media (max-width: 680px) { .rel-grid { grid-template-columns: 1fr; } }
+.rel-grid select, .milestone-form input, .milestone-form select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 12, 26, 0.9);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+}
+.rel-result {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(246, 201, 104, 0.1);
+  border: 1px dashed rgba(246, 201, 104, 0.45);
+  color: #fff6dc;
+  font-size: 13.5px;
+}
+
+.timeline-list {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 22px;
+  border-left: 2px solid rgba(246, 201, 104, 0.45);
+}
+.timeline-item {
+  position: relative;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.timeline-item::before {
+  content: "🪔";
+  position: absolute;
+  left: -33px;
+  top: 10px;
+  font-size: 13px;
+}
+.timeline-year {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(246, 201, 104, 0.2);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.milestone-form {
+  display: grid;
+  grid-template-columns: 110px 150px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 760px) { .milestone-form { grid-template-columns: 1fr; } } 
   </style>
 </head>
 <body>
@@ -1362,6 +1488,275 @@ if (typeof _origSelfApprove === "function") {
   }
 
   refreshStats();
+})();
+    // ===== Lineage Discovery, Filters, Timeline & Heritage Score =====
+(function initLineageSuite() {
+  if (typeof approvedTree === "undefined" || document.getElementById("heritageScoreCard")) return;
+
+  const MILESTONE_KEY = "dasFamilyMilestonesV6";
+  let milestones = safeLoad(MILESTONE_KEY, [
+    { year: "১৯২০", type: "পৈতৃক স্মৃতি", title: "পরিবারের আদি বংশধারা নথিবদ্ধকরণ", member: "শ্রী রাম সেবক" }
+  ]);
+
+  let activeFilter = "all";
+  let activeGenFilter = "all";
+
+  // Helper: map node -> parent & depth
+  function buildIndex(root) {
+    const parentMap = new Map();
+    const depthMap = new Map();
+    const list = [];
+    function walk(node, parent, depth) {
+      list.push({ node, parent, depth });
+      parentMap.set(node.id, parent);
+      depthMap.set(node.id, depth);
+      (node.children || []).forEach((c) => walk(c, node, depth + 1));
+    }
+    walk(root, null, 1);
+    return { list, parentMap, depthMap };
+  }
+
+  function getAncestorsWithDist(id, parentMap) {
+    const map = new Map();
+    let cur = id;
+    let dist = 0;
+    while (cur) {
+      map.set(cur, dist);
+      cur = parentMap.get(cur)?.id || null;
+      dist += 1;
+    }
+    return map;
+  }
+
+  function computeRelationship(idA, idB) {
+    if (!idA || !idB) return "দুটো নাম বেছে নিন।";
+    if (idA === idB) return "এটি একই সদস্য।";
+    const { parentMap, depthMap } = buildIndex(approvedTree);
+    const nodeA = findNodeById(approvedTree, idA);
+    const nodeB = findNodeById(approvedTree, idB);
+    if (!nodeA || !nodeB) return "সদস্য খুঁজে পাওয়া যায়নি।";
+
+    const ancA = getAncestorsWithDist(idA, parentMap);
+    let cur = idB;
+    let distB = 0;
+    let lca = null;
+    while (cur) {
+      if (ancA.has(cur)) { lca = cur; break; }
+      cur = parentMap.get(cur)?.id || null;
+      distB += 1;
+    }
+    if (!lca) return `${nodeA.name} ও ${nodeB.name}-এর সরাসরি শাখা সংযোগ পাওয়া যায়নি।`;
+
+    const distA = ancA.get(lca);
+    if (distA === 0) return `${nodeB.name} হলেন ${nodeA.name}-এর ${distB} ধাপ নিচের বংশধর।`;
+    if (distB === 0) return `${nodeA.name} হলেন ${nodeB.name}-এর ${distA} ধাপ নিচের বংশধর।`;
+    if (distA === 1 && distB === 1) return `${nodeA.name} ও ${nodeB.name} পরস্পর ভাই/বোন বা সহোদর শাখা।`;
+    if (distA === 1 && distB > 1) return `${nodeA.name} হলেন ${nodeB.name}-এর কাকা / জেঠা / পিসি বা পূর্বপুরুষ গোত্রীয় অভিভাবক (${distB - 1} প্রজন্ম ব্যবধান)।`;
+    if (distB === 1 && distA > 1) return `${nodeA.name} হলেন ${nodeB.name}-এর ভাইপো / ভাইঝি বা পরবর্তী প্রজন্মের সন্তান (${distA - 1} প্রজন্ম ব্যবধান)।`;
+
+    const cousinDeg = Math.min(distA, distB) - 1;
+    const removed = Math.abs(distA - distB);
+    const genDiff = (depthMap.get(idB) || 1) - (depthMap.get(idA) || 1);
+    const dirNote = genDiff > 0 ? `${nodeB.name} নিচের প্রজন্মের` : genDiff < 0 ? `${nodeA.name} নিচের প্রজন্মের` : "একই প্রজন্মের";
+    return `${nodeA.name} ও ${nodeB.name} হলেন ${cousinDeg}তম কাজিন/জ্ঞাতি${removed ? ` (${removed} ধাপ ফারাক)` : ""} — ${dirNote}।`;
+  }
+
+  // 1. Mount Heritage Score Card + Relationship Finder + Filter Chips inside <main>
+  const mainEl = document.querySelector("main");
+  const statsBar = document.getElementById("premiumStatsBar");
+
+  const heritageCard = document.createElement("div");
+  heritageCard.id = "heritageScoreCard";
+  heritageCard.className = "heritage-card";
+  heritageCard.innerHTML = `
+    <div class="heritage-head">
+      <h3>Heritage Completeness Score</h3>
+      <span id="heritageScoreText" style="color:var(--gold);font-weight:700;">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="heritageScoreBar"></div></div>
+    <div id="heritageBreakdown" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
+  `;
+
+  const discoveryCard = document.createElement("div");
+  discoveryCard.className = "heritage-card";
+  discoveryCard.innerHTML = `
+    <div class="heritage-head">
+      <h3>Relationship Finder & Branch Filters</h3>
+      <select id="genFilterSelect" style="max-width:165px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold-soft);background:#070e1f;color:var(--gold);font-size:12px;">
+        <option value="all">সব প্রজন্ম</option>
+      </select>
+    </div>
+    <div class="filter-chips" id="branchFilterChips">
+      <button type="button" class="filter-chip active" data-filter="all">সবাই</button>
+      <button type="button" class="filter-chip" data-filter="photo">ছবি আছে</button>
+      <button type="button" class="filter-chip" data-filter="missing">নাম/ছবি বাকি</button>
+      <button type="button" class="filter-chip" data-filter="spouse">সঙ্গী যুক্ত</button>
+    </div>
+    <div class="rel-grid">
+      <select id="relMemberA"></select>
+      <select id="relMemberB"></select>
+      <button type="button" class="action-btn" id="calcRelBtn">সম্পর্ক দেখুন</button>
+    </div>
+    <div class="rel-result" id="relResultBox">যেকোনো দুজন সদস্য বেছে নিয়ে “সম্পর্ক দেখুন” চাপুন।</div>
+  `;
+
+  if (statsBar && statsBar.nextSibling) {
+    mainEl.insertBefore(heritageCard, statsBar.nextSibling);
+    mainEl.insertBefore(discoveryCard, heritageCard.nextSibling);
+  } else if (mainEl) {
+    mainEl.prepend(discoveryCard);
+    mainEl.prepend(heritageCard);
+  }
+
+  // 2. Mount Family Timeline inside #opinionSec
+  const opinionSec = document.getElementById("opinionSec");
+  if (opinionSec && !document.getElementById("familyTimelineCard")) {
+    const tlCard = document.createElement("div");
+    tlCard.id = "familyTimelineCard";
+    tlCard.className = "heritage-card";
+    tlCard.style.marginTop = "16px";
+    tlCard.innerHTML = `
+      <div class="heritage-head">
+        <h3>Family Timeline / Milestones</h3>
+        <span style="font-size:12px;color:var(--muted);">জন্ম, বিয়ে ও পৈতৃক স্মৃতি</span>
+      </div>
+      <div class="milestone-form">
+        <input type="text" id="msYear" placeholder="সাল (যেমন: ১৯৯৮)" />
+        <select id="msType">
+          <option value="জন্ম">জন্ম</option>
+          <option value="বিয়ে">বিয়ে</option>
+          <option value="পৈতৃক স্মৃতি">পৈতৃক স্মৃতি</option>
+          <option value="পূজা / উৎসব">পূজা / উৎসব</option>
+        </select>
+        <input type="text" id="msTitle" placeholder="ঘটনা বা সদস্যের নাম লিখুন..." />
+        <button type="button" class="action-btn" id="addMsBtn">যোগ করুন</button>
+      </div>
+      <div class="timeline-list" id="timelineList"></div>
+    `;
+    opinionSec.appendChild(tlCard);
+  }
+
+  function renderTimeline() {
+    const listEl = document.getElementById("timelineList");
+    if (!listEl) return;
+    const sorted = [...milestones].sort((a, b) => String(a.year).localeCompare(String(b.year), "bn"));
+    listEl.innerHTML = sorted.length
+      ? sorted.map((m) => `
+          <div class="timeline-item">
+            <span class="timeline-year">${m.year || "—"}</span>
+            <strong style="color:var(--gold);">${m.type || "স্মৃতি"}</strong>
+            <div style="margin-top:4px;font-size:13.5px;">${m.title}</div>
+          </div>
+        `).join("")
+      : `<div style="color:var(--muted);font-size:13px;">এখনো কোনো মাইলফলক যুক্ত হয়নি।</div>`;
+  }
+
+  document.getElementById("addMsBtn")?.addEventListener("click", () => {
+    const year = document.getElementById("msYear").value.trim();
+    const type = document.getElementById("msType").value;
+    const title = document.getElementById("msTitle").value.trim();
+    if (!title) return;
+    milestones.push({ year: year || "—", type, title, at: Date.now() });
+    localStorage.setItem(MILESTONE_KEY, JSON.stringify(milestones));
+    if (typeof pushCloud === "function") {
+      const now = Date.now();
+      lastUpdatedAt = now;
+      fetch(FIREBASE_DB_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tree: approvedTree, pending: pendingQueue, gallery: galleryList, opinions, milestones, updatedAt: now })
+      }).catch(() => {});
+    }
+    document.getElementById("msTitle").value = "";
+    renderTimeline();
+    if (typeof showSacredToast === "function") showSacredToast("টাইমলাইনে নতুন স্মৃতি যুক্ত হয়েছে");
+  });
+
+  function refreshSuite() {
+    const { list, depthMap } = buildIndex(approvedTree);
+    const total = list.length || 1;
+    let points = 0, photoCount = 0, occCount = 0, spouseCount = 0, addrCount = 0;
+    list.forEach(({ node }) => {
+      if (node.photo) { points += 1; photoCount += 1; }
+      if (node.occupation) { points += 1; occCount += 1; }
+      if (node.spouse) { points += 1; spouseCount += 1; }
+      if (node.address) { points += 1; addrCount += 1; }
+    });
+    const pct = Math.min(100, Math.round((points / (total * 4)) * 100));
+    const bar = document.getElementById("heritageScoreBar");
+    const txt = document.getElementById("heritageScoreText");
+    const brk = document.getElementById("heritageBreakdown");
+    if (bar) bar.style.width = pct + "%";
+    if (txt) txt.textContent = pct + "%";
+    if (brk) brk.textContent = `ছবি: ${photoCount}/${total} • পেশা: ${occCount}/${total} • সঙ্গী: ${spouseCount}/${total} • ঠিকানা: ${addrCount}/${total}`;
+
+    // Populate Relationship selects
+    const selA = document.getElementById("relMemberA");
+    const selB = document.getElementById("relMemberB");
+    if (selA && selB) {
+      const prevA = selA.value, prevB = selB.value;
+      const opts = list.map(({ node, depth }) => `<option value="${node.id}">${node.name} (প্রজন্ম ${depth})</option>`).join("");
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      if (prevA) selA.value = prevA;
+      if (prevB) selB.value = prevB;
+    }
+
+    // Populate Generation filter
+    const genSel = document.getElementById("genFilterSelect");
+    if (genSel) {
+      const maxGen = Math.max(1, ...list.map((x) => x.depth));
+      const prevG = genSel.value;
+      genSel.innerHTML = `<option value="all">সব প্রজন্ম</option>` +
+        Array.from({ length: maxGen }, (_, i) => `<option value="${i + 1}">প্রজন্ম ${i + 1}</option>`).join("");
+      if (prevG) genSel.value = prevG;
+    }
+
+    // Apply visual dimming/filtering on visible member items
+    document.querySelectorAll("#columns .member-item").forEach((item) => {
+      const nameText = item.querySelector(".item-name")?.textContent?.trim() || "";
+      const match = list.find(({ node }) => node.name === nameText);
+      if (!match) return;
+      const { node, depth } = match;
+      let ok = true;
+      if (activeGenFilter !== "all" && depth !== Number(activeGenFilter)) ok = false;
+      if (activeFilter === "photo" && !node.photo) ok = false;
+      if (activeFilter === "missing" && (node.photo && !node.unnamed)) ok = false;
+      if (activeFilter === "spouse" && !node.spouse) ok = false;
+      item.style.opacity = ok ? "1" : "0.28";
+    });
+  }
+
+  document.getElementById("calcRelBtn")?.addEventListener("click", () => {
+    const a = document.getElementById("relMemberA").value;
+    const b = document.getElementById("relMemberB").value;
+    document.getElementById("relResultBox").textContent = computeRelationship(a, b);
+  });
+
+  document.querySelectorAll("#branchFilterChips .filter-chip").forEach((chip) => {
+    chip.onclick = () => {
+      document.querySelectorAll("#branchFilterChips .filter-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeFilter = chip.dataset.filter;
+      refreshSuite();
+    };
+  });
+
+  document.getElementById("genFilterSelect")?.addEventListener("change", (e) => {
+    activeGenFilter = e.target.value;
+    refreshSuite();
+  });
+
+  const _origRenderTree = window.renderTreeSection;
+  if (typeof _origRenderTree === "function") {
+    window.renderTreeSection = function () {
+      _origRenderTree();
+      refreshSuite();
+    };
+  }
+
+  renderTimeline();
+  refreshSuite();
 })();
   </script>
 </body>
