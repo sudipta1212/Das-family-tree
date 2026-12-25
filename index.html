@@ -675,6 +675,68 @@ body::after {
   font-size: 12.5px;
   font-style: italic;
 }
+    /* ===== Audit Trail, Undo Snapshot & WhatsApp Share ===== */
+.audit-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+}
+.audit-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.audit-head h3 {
+  font-family: 'Tiro Bangla', serif;
+  color: var(--gold);
+  font-size: 18px;
+}
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.audit-item {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(6, 12, 26, 0.72);
+  border-left: 3px solid var(--gold);
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.audit-time {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.undo-banner {
+  display: none;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid var(--amber);
+  color: #fef3c7;
+  font-size: 13px;
+}
+.undo-banner.show { display: flex; }
+
+.wa-btn {
+  background: linear-gradient(135deg, #25d366, #128c7e) !important;
+  color: #fff !important;
+  border: none !important;
+}
   </style>
 </head>
 <body>
@@ -2124,6 +2186,170 @@ if (typeof _origSelfApprove === "function") {
   }
 
   if (gallerySec?.classList.contains("active")) renderGallery();
+})();
+    // ===== Security Helpers, Audit Trail, Undo Snapshot & WhatsApp Share =====
+(function initSecurityAndSharingSuite() {
+  if (typeof approvedTree === "undefined" || document.getElementById("auditTrailCard")) return;
+
+  const AUDIT_KEY = "dasFamilyAuditV6";
+  let auditLog = safeLoad(AUDIT_KEY, []);
+  let lastSnapshot = null;
+
+  // XSS sanitization helper
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function addAuditEntry(action, detail) {
+    const entry = {
+      action,
+      detail,
+      at: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })
+    };
+    auditLog.unshift(entry);
+    auditLog = auditLog.slice(0, 30); // keep latest 30 entries
+    localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLog));
+    renderAuditLog();
+  }
+
+  // 1. Mount Undo Banner & Activity Log inside #approvalSec
+  const approvalSec = document.getElementById("approvalSec");
+  if (approvalSec) {
+    const undoBanner = document.createElement("div");
+    undoBanner.id = "undoApproveBanner";
+    undoBanner.className = "undo-banner";
+    undoBanner.innerHTML = `
+      <span id="undoBannerText">সাম্প্রতিক অনুমোদন সম্পন্ন হয়েছে। ভুল হলে ফেরত আনুন:</span>
+      <button type="button" class="action-btn" id="undoLastApproveBtn">↩ Undo Last Approve</button>
+    `;
+    approvalSec.prepend(undoBanner);
+
+    const auditCard = document.createElement("div");
+    auditCard.id = "auditTrailCard";
+    auditCard.className = "audit-card";
+    auditCard.innerHTML = `
+      <div class="audit-head">
+        <h3>Activity Log / Audit Trail</h3>
+        <button type="button" class="tab-btn" id="clearAuditBtn">লগ পরিষ্কার</button>
+      </div>
+      <div class="audit-list" id="auditLogList"></div>
+    `;
+    approvalSec.appendChild(auditCard);
+
+    document.getElementById("clearAuditBtn")?.addEventListener("click", () => {
+      if (!confirm("সব অ্যাক্টিভিটি লগ মুছে ফেলতে চান?")) return;
+      auditLog = [];
+      localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLog));
+      renderAuditLog();
+    });
+
+    document.getElementById("undoLastApproveBtn")?.addEventListener("click", () => {
+      if (!lastSnapshot) return alert("ফেরত আনার মতো কোনো সাম্প্রতিক স্ন্যাপশট নেই।");
+      approvedTree = JSON.parse(lastSnapshot.tree);
+      pendingQueue = JSON.parse(lastSnapshot.pending);
+      lastSnapshot = null;
+      undoBanner.classList.remove("show");
+      saveAll();
+      selectedPath = [approvedTree];
+      renderTreeSection();
+      renderApprovals();
+      addAuditEntry("Undo / Revert", "সর্বশেষ অনুমোদনটি আগের অবস্থায় ফিরিয়ে নেওয়া হয়েছে।");
+      if (typeof showSacredToast === "function") showSacredToast("আগের অবস্থায় ফিরিয়ে আনা হয়েছে!");
+    });
+  }
+
+  function renderAuditLog() {
+    const box = document.getElementById("auditLogList");
+    if (!box) return;
+    if (!auditLog.length) {
+      box.innerHTML = `<div style="color:var(--muted);font-size:12.5px;">এখনো কোনো কার্যক্রমের লগ নেই।</div>`;
+      return;
+    }
+    box.innerHTML = auditLog.map((item) => `
+      <div class="audit-item">
+        <div><strong style="color:var(--gold);">${escapeHtml(item.action)}:</strong> ${escapeHtml(item.detail)}</div>
+        <div class="audit-time">${escapeHtml(item.at)}</div>
+      </div>
+    `).join("");
+  }
+
+  // 2. Wrap selfApprove to save snapshot & log every approval
+  const _prevSelfApprove = window.selfApprove;
+  if (typeof _prevSelfApprove === "function") {
+    window.selfApprove = function (idx) {
+      const targetReq = pendingQueue[idx];
+      const beforeSnapshot = {
+        tree: JSON.stringify(approvedTree),
+        pending: JSON.stringify(pendingQueue)
+      };
+      const beforeCount = pendingQueue.length;
+      _prevSelfApprove(idx);
+      if (pendingQueue.length < beforeCount && targetReq) {
+        lastSnapshot = beforeSnapshot;
+        const banner = document.getElementById("undoApproveBanner");
+        const txt = document.getElementById("undoBannerText");
+        if (banner && txt) {
+          txt.textContent = `“${targetReq.fullName}” যুক্ত হয়েছে। ভুল হলে আগের অবস্থায় ফেরান:`;
+          banner.classList.add("show");
+        }
+        addAuditEntry(
+          "Approved",
+          `${targetReq.fullName} (পরিচয়: ${targetReq.parentLineage || "—"}) • সন্তান: ${(targetReq.kids || []).length} জন`
+        );
+      }
+    };
+  }
+
+  // 3. Log new pending submissions
+  document.getElementById("confirmQueueBtn")?.addEventListener("click", () => {
+    setTimeout(() => {
+      const latest = pendingQueue[pendingQueue.length - 1];
+      if (latest) {
+        addAuditEntry("Submitted", `${latest.fullName}-এর তথ্য Approve List-এ জমা হয়েছে।`);
+      }
+    }, 120);
+  });
+
+  // 4. WhatsApp Summary Card Generator inside Editor Panel
+  const openVerifyBtn = document.getElementById("openVerifyBtn");
+  if (openVerifyBtn && !document.getElementById("waShareBtn")) {
+    const waBtn = document.createElement("button");
+    waBtn.type = "button";
+    waBtn.id = "waShareBtn";
+    waBtn.className = "primary-btn wa-btn";
+    waBtn.textContent = "WhatsApp-এ বাংলা সামারি পাঠান";
+    openVerifyBtn.insertAdjacentElement("afterend", waBtn);
+
+    waBtn.addEventListener("click", () => {
+      const node = selectedPath?.[selectedPath.length - 1] || approvedTree;
+      const kidsNames = (node.children || []).map((k) => k.name).join(", ") || "—";
+      const summary = [
+        `🙏 *বংশানুক্রম পোর্টাল | Das Family Heritage*`,
+        `━━━━━━━━━━━━━━━━`,
+        `👤 *নাম:* ${node.name || "—"}`,
+        node.titleTag ? `🏅 *উপাধি:* ${node.titleTag}` : null,
+        `💼 *পেশা:* ${node.occupation || "—"}`,
+        `💍 *বউ/জামাই:* ${node.spouse || "—"}`,
+        `👨‍👩‍👧‍👦 *সন্তান:* ${kidsNames}`,
+        `📞 *মোবাইল:* ${node.phone || "—"}`,
+        `📍 *ঠিকানা:* ${node.address || "—"}`,
+        node.legacyQuote ? `✨ *উক্তি:* “${node.legacyQuote}”` : null,
+        `━━━━━━━━━━━━━━━━`,
+        `🔗 দেখুন: ${location.origin}${location.pathname}?member=${encodeURIComponent(node.id)}`
+      ].filter(Boolean).join("\n");
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+      window.open(waUrl, "_blank", "noopener");
+      addAuditEntry("WhatsApp Share", `${node.name}-এর বাংলা সামারি শেয়ার করা হয়েছে।`);
+    });
+  }
+
+  renderAuditLog();
 })();
   </script>
 </body>
