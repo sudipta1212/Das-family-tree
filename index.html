@@ -2869,20 +2869,19 @@ if (typeof _origSelfApprove === "function") {
     const local = readLocalTree();
     if (local.length) cachedMembers = local;
 
-    if (typeof FIREBASE_DB_URL === "string" && FIREBASE_DB_URL) {
-      try {
-        const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
-        if (res.ok) {
-if (typeof FIREBASE_DB_URL === "string" && FIREBASE_DB_URL) {
-      try {
-        const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          const extracted = extractMembers(data);
-          if (extracted.length) cachedMembers = extracted;
-        }
-      } catch {}
-    }
+const data = await res.json();
+
+const rawTree = data?.tree ?? data?.approvedTree ?? data;
+
+const flat = flattenTree(rawTree).filter((m) => m.name);
+
+if (flat.length) cachedMembers = flat;
+
+}
+
+} catch {}
+
+}
     renderChips();
     return cachedMembers;
   }
