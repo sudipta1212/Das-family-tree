@@ -2786,13 +2786,12 @@ if (typeof _origSelfApprove === "function") {
   loadHistoryFromCloud();
   setInterval(loadHistoryFromCloud, 15000);
 })();
-    // ===== Family Tree AI Assistant (Exact Lineage + Generation Calculator) =====
+ // ===== Family Tree AI Assistant (Auto-Load + Nested/Flat Support) =====
 (function initFamilyTreeAI() {
   const mainEl = document.querySelector("main");
   const navTabs = document.querySelector("header .nav-tabs");
   if (!mainEl || !navTabs || document.getElementById("familyAiSec")) return;
 
-  // 1. Add Tab
   const tabBtn = document.createElement("button");
   tabBtn.type = "button";
   tabBtn.className = "tab-btn";
@@ -2801,7 +2800,6 @@ if (typeof _origSelfApprove === "function") {
   const installBtn = document.getElementById("installAppBtn");
   installBtn ? navTabs.insertBefore(tabBtn, installBtn) : navTabs.appendChild(tabBtn);
 
-  // 2. Add Section
   const sec = document.createElement("section");
   sec.className = "section";
   sec.id = "familyAiSec";
@@ -2809,30 +2807,81 @@ if (typeof _origSelfApprove === "function") {
     <div style="background:#fff;color:#111;border:1px solid #d6c79c;border-radius:14px;padding:18px;box-shadow:0 10px 26px rgba(0,0,0,.14);">
       <h2 style="font-family:'Tiro Bangla',serif;color:#111;font-size:22px;margin-bottom:6px;">দাশ পরিবার AI বংশ-সহায়ক</h2>
       <p style="font-size:13px;color:#444;margin-bottom:12px;">
-        নাম লিখুন বা প্রশ্ন করুন—যেমন: <strong>সুদীপ্ত</strong>, <strong>রামেশ্বর কার বাবা</strong>, <strong>অনুপ কততম বংশধর</strong>, অথবা <strong>সুদীপ্ত ও অনুপের সম্পর্ক</strong>।
+        নাম লিখুন বা প্রশ্ন করুন—যেমন: <strong>সুদীপ্ত</strong>, <strong>রামেশ্বর কার বাবা</strong>, বা <strong>সুদীপ্ত ও অনুপের সম্পর্ক</strong>।
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <input type="text" id="familyAiInput" placeholder="নাম বা প্রশ্ন লিখুন..." style="flex:1;min-width:220px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;color:#111;background:#fff;" />
         <button type="button" class="primary-btn" id="familyAiAskBtn">জানুন</button>
       </div>
       <div id="familyAiQuickChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
-      <div id="familyAiResult" style="background:#fafafa;border:1px solid #e5dec9;border-radius:10px;padding:14px;line-height:1.75;color:#111;white-space:pre-wrap;"></div>
+      <div id="familyAiResult" style="background:#fafafa;border:1px solid #e5dec9;border-radius:10px;padding:14px;line-height:1.75;color:#111;white-space:pre-wrap;">ডেটা লোড হচ্ছে...</div>
     </div>
   `;
   mainEl.appendChild(sec);
 
-  tabBtn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-    tabBtn.classList.add("active");
-    sec.classList.add("active");
-    renderChips();
-  });
+  let cachedMembers = [];
 
-  function getMembers() {
-    if (Array.isArray(window.approvedTree)) return window.approvedTree;
-    if (typeof approvedTree !== "undefined" && Array.isArray(approvedTree)) return approvedTree;
+  function flattenTree(input, parentId = null, out = []) {
+    if (!input) return out;
+    const list = Array.isArray(input)
+      ? input
+      : typeof input === "object"
+        ? Object.entries(input).map(([k, v]) => (v && typeof v === "object" ? { id: v.id ?? k, ...v } : null)).filter(Boolean)
+        : [];
+
+    for (const item of list) {
+      const id = String(item.id ?? item._id ?? item.name ?? out.length);
+      const pid = item.parentId ?? item.fatherId ?? item.parent ?? parentId ?? null;
+      const node = { ...item, id, parentId: pid != null ? String(pid) : null };
+      out.push(node);
+      if (Array.isArray(item.children) && item.children.length) {
+        flattenTree(item.children, id, out);
+      }
+    }
+    return out;
+  }
+
+  function readLocalTree() {
+    const candidates = [
+      window.approvedTree,
+      window.familyTreeData,
+      window.treeData
+    ];
+    for (const c of candidates) {
+      if (Array.isArray(c) && c.length) return flattenTree(c);
+      if (c && typeof c === "object" && Object.keys(c).length) return flattenTree(c);
+    }
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || "";
+      if (!/tree|family|member|das/i.test(k)) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (Array.isArray(parsed) && parsed.length && parsed[0]?.name) return flattenTree(parsed);
+        if (parsed?.tree) return flattenTree(parsed.tree);
+      } catch {}
+    }
     return [];
+  }
+
+  async function loadMembers(force = false) {
+    if (!force && cachedMembers.length) return cachedMembers;
+    const local = readLocalTree();
+    if (local.length) cachedMembers = local;
+
+    if (typeof FIREBASE_DB_URL === "string" && FIREBASE_DB_URL) {
+      try {
+        const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const rawTree = data?.tree ?? data?.approvedTree ?? data;
+          const flat = flattenTree(rawTree).filter((m) => m.name);
+          if (flat.length) cachedMembers = flat;
+        }
+      } catch {}
+    }
+    renderChips();
+    return cachedMembers;
   }
 
   function norm(s) {
@@ -2842,16 +2891,11 @@ if (typeof _origSelfApprove === "function") {
   function buildIndex(members) {
     const byId = new Map();
     const childrenMap = new Map();
-    members.forEach((m, i) => {
-      const id = String(m.id ?? m._id ?? m.name ?? i);
-      byId.set(id, { ...m, _id: id });
-    });
+    members.forEach((m) => byId.set(String(m.id), m));
     byId.forEach((m) => {
-      const pid = m.parentId ?? m.fatherId ?? m.parent ?? null;
-      if (pid != null && byId.has(String(pid))) {
-        const key = String(pid);
-        if (!childrenMap.has(key)) childrenMap.set(key, []);
-        childrenMap.get(key).push(m);
+      if (m.parentId && byId.has(m.parentId)) {
+        if (!childrenMap.has(m.parentId)) childrenMap.set(m.parentId, []);
+        childrenMap.get(m.parentId).push(m);
       }
     });
     return { byId, childrenMap };
@@ -2861,109 +2905,68 @@ if (typeof _origSelfApprove === "function") {
     const chain = [];
     const seen = new Set();
     let cur = node;
-    while (cur && !seen.has(cur._id)) {
-      seen.add(cur._id);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
       chain.unshift(cur);
-      const pid = cur.parentId ?? cur.fatherId ?? cur.parent ?? null;
-      cur = pid != null ? byId.get(String(pid)) : null;
+      cur = cur.parentId ? byId.get(cur.parentId) : null;
     }
     return chain;
   }
 
   function describePerson(node, byId, childrenMap) {
     const chain = getAncestors(node, byId);
-    const gen = chain.length;
-    const kids = childrenMap.get(node._id) || [];
-    const lineage = chain.map((x) => x.name).join(" → ");
+    const kids = childrenMap.get(node.id) || [];
     const lines = [
-      `নাম: ${node.name || "অজানা"}`,
-      `অবস্থান: ${gen}তম বংশধর`,
-      `মূল ধারা (শুরু থেকে): ${lineage || node.name}`
+      `নাম: ${node.name}`,
+      `অবস্থান: ${chain.length}তম বংশধর`,
+      `শুরু থেকে ধারা: ${chain.map((x) => x.name).join(" → ")}`
     ];
-    if (chain.length > 1) {
-      lines.push(`পিতা/অভিভাবক: ${chain[chain.length - 2].name}`);
-    }
+    if (chain.length > 1) lines.push(`পিতা/অভিভাবক: ${chain[chain.length - 2].name}`);
     if (node.branch || node.shaakha) lines.push(`শাখা: ${node.branch || node.shaakha}`);
-    if (node.spouse) lines.push(`সহধর্মিণী/জীবনসঙ্গী: ${node.spouse}`);
+    if (node.spouse) lines.push(`জীবনসঙ্গী: ${node.spouse}`);
     if (node.born || node.birthYear) lines.push(`জন্ম: ${node.born || node.birthYear}`);
-    if (node.note || node.bio || node.details) {
-      lines.push(`বিবরণ: ${node.note || node.bio || node.details}`);
-    }
-    lines.push(
-      kids.length
-        ? `সন্তান (${kids.length} জন): ${kids.map((k) => k.name).join(", ")}`
-        : "সন্তান: তালিকায় যুক্ত নেই"
-    );
+    if (node.note || node.bio || node.details) lines.push(`বিবরণ: ${node.note || node.bio || node.details}`);
+    lines.push(kids.length ? `সন্তান (${kids.length}): ${kids.map((k) => k.name).join(", ")}` : "সন্তান: যুক্ত নেই");
     return lines.join("\n");
   }
 
-  function findRelationship(a, b, byId) {
-    const chainA = getAncestors(a, byId);
-    const chainB = getAncestors(b, byId);
-    const setA = new Map(chainA.map((x, idx) => [x._id, idx]));
-    let lca = null;
-    let idxB = -1;
-    for (let i = chainB.length - 1; i >= 0; i--) {
-      if (setA.has(chainB[i]._id)) {
-        lca = chainB[i];
-        idxB = i;
-        break;
-      }
-    }
-    if (!lca) return `${a.name} ও ${b.name}-এর সরাসরি সংযোগ ট্রি-তে পাওয়া যায়নি।`;
-    const idxA = setA.get(lca._id);
-    const upA = chainA.length - 1 - idxA;
-    const upB = chainB.length - 1 - idxB;
-    if (upA === 1 && upB === 0) return `${a.name} হলেন ${b.name}-এর পিতা/অভিভাবক।`;
-    if (upB === 1 && upA === 0) return `${b.name} হলেন ${a.name}-এর পিতা/অভিভাবক।`;
-    if (upA === 1 && upB === 1) return `${a.name} ও ${b.name} পরস্পর ভাইবোন (সাধারণ পূর্বপুরুষ: ${lca.name})।`;
-    return `${a.name} ও ${b.name}-এর সাধারণ পূর্বপুরুষ: ${lca.name} (${a.name} ${upA} ধাপ নিচে, ${b.name} ${upB} ধাপ নিচে)।`;
-  }
-
   function answerQuery(q) {
-    const members = getMembers();
+    const members = cachedMembers;
     if (!members.length) {
-      return "এখনো বংশানুক্রমের সদস্য তালিকা লোড হয়নি। আগে 'বংশানুক্রম ট্রি' ট্যাব খুলে ডেটা লোড করুন।";
+      return "Firebase বা localStorage থেকে সদস্য তালিকা পাওয়া যায়নি। 'বংশানুক্রম ট্রি' ট্যাব খুলে একবার দেখুন ডেটা লোড হয়েছে কি না।";
     }
     const { byId, childrenMap } = buildIndex(members);
-    const all = Array.from(byId.values());
     const nq = norm(q);
-    if (!nq) return "অনুগ্রহ করে একটি নাম বা প্রশ্ন লিখুন।";
+    if (!nq) return "একটি নাম বা প্রশ্ন লিখুন।";
 
-    const matches = all.filter((m) => norm(m.name).includes(nq));
-    if (matches.length >= 2 && (nq.includes("সম্পর্ক") || nq.includes("ও ") || nq.includes("এবং"))) {
-      return findRelationship(matches[0], matches[1], byId);
-    }
-
-    // Check "X ও Y" pattern
     const parts = q.split(/\s*(?:ও|এবং|vs|,)\s*/i).map(norm).filter(Boolean);
     if (parts.length === 2) {
-      const m1 = all.find((m) => norm(m.name).includes(parts[0]));
-      const m2 = all.find((m) => norm(m.name).includes(parts[1]));
-      if (m1 && m2) return findRelationship(m1, m2, byId);
+      const a = members.find((m) => norm(m.name).includes(parts[0]));
+      const b = members.find((m) => norm(m.name).includes(parts[1]));
+      if (a && b) {
+        const chainA = getAncestors(a, byId);
+        const chainB = getAncestors(b, byId);
+        const setA = new Map(chainA.map((x, i) => [x.id, i]));
+        let lca = null;
+        for (let i = chainB.length - 1; i >= 0; i--) {
+          if (setA.has(chainB[i].id)) { lca = chainB[i]; break; }
+        }
+        return lca
+          ? `${a.name} ও ${b.name}-এর সাধারণ পূর্বপুরুষ: ${lca.name}\n${a.name} (${chainA.length}তম) | ${b.name} (${chainB.length}তম)`
+          : `${a.name} ও ${b.name}-এর সংযোগ পাওয়া যায়নি।`;
+      }
     }
 
-    if (!matches.length) {
-      return `"${q}" নামের কোনো সদস্য বংশানুক্রমে পাওয়া যায়নি। বানান বা শাখার নাম দিয়ে চেষ্টা করুন।`;
-    }
-
-    if (matches.length === 1) {
-      return describePerson(matches[0], byId, childrenMap);
-    }
-
-    return (
-      `একাধিক মিল পাওয়া গেছে (${matches.length} জন):\n\n` +
-      matches.slice(0, 5).map((m, i) => `${i + 1}. ` + describePerson(m, byId, childrenMap)).join("\n\n---\n\n")
-    );
+    const matches = members.filter((m) => norm(m.name).includes(nq));
+    if (!matches.length) return `"${q}" নামের কাউকে পাওয়া যায়নি।`;
+    return matches.slice(0, 5).map((m, i) => `${i + 1}. ` + describePerson(m, byId, childrenMap)).join("\n\n---\n\n");
   }
 
   function renderChips() {
     const chipsEl = document.getElementById("familyAiQuickChips");
-    const members = getMembers();
-    if (!chipsEl || !members.length || chipsEl.dataset.ready) return;
-    chipsEl.dataset.ready = "1";
-    members.slice(0, 6).forEach((m) => {
-      if (!m.name) return;
+    if (!chipsEl || !cachedMembers.length) return;
+    chipsEl.innerHTML = "";
+    cachedMembers.slice(0, 6).forEach((m) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "tab-btn";
@@ -2976,16 +2979,33 @@ if (typeof _origSelfApprove === "function") {
     });
   }
 
-  document.getElementById("familyAiAskBtn").addEventListener("click", () => {
+  async function runQuery() {
     const q = document.getElementById("familyAiInput").value;
+    document.getElementById("familyAiResult").textContent = "খোঁজা হচ্ছে...";
+    await loadMembers();
     document.getElementById("familyAiResult").textContent = answerQuery(q);
+  }
+
+  tabBtn.addEventListener("click", async () => {
+    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    tabBtn.classList.add("active");
+    sec.classList.add("active");
+    await loadMembers(true);
+    const q = document.getElementById("familyAiInput").value.trim();
+    document.getElementById("familyAiResult").textContent = q
+      ? answerQuery(q)
+      : cachedMembers.length
+        ? `মোট ${cachedMembers.length} জন সদস্য লোড হয়েছে। নাম লিখে 'জানুন' চাপুন।`
+        : "সদস্য তালিকা পাওয়া যায়নি।";
   });
 
+  document.getElementById("familyAiAskBtn").addEventListener("click", runQuery);
   document.getElementById("familyAiInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      document.getElementById("familyAiAskBtn").click();
-    }
+    if (e.key === "Enter") runQuery();
   });
+
+  loadMembers();
 })();
   </script>
 </body>
