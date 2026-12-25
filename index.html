@@ -819,6 +819,65 @@ body::after {
   background: rgba(245, 158, 11, 0.18);
   color: #fcd34d;
 }
+    /* ===== White-Paper Chronicle & Public Member Stories ===== */
+#historySec .chronicle-locked-card,
+#historySec .member-story-card {
+  background:
+    radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 36%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(15, 23, 42, 0.03) 0px,
+      rgba(15, 23, 42, 0.03) 1px,
+      transparent 1px,
+      transparent 30px
+    ),
+    #ffffff;
+  color: #111111;
+  border: 1px solid #d6c79c;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+#historySec .chronicle-locked-card h2,
+#historySec .member-story-card h2,
+#historySec .story-meta strong {
+  color: #111111 !important;
+}
+
+#historySec .chronicle-body {
+  background: rgba(255, 255, 255, 0.88);
+  color: #111111;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+}
+
+#historySec .story-item {
+  background: #fafafa;
+  color: #111111;
+  border: 1px solid #e2d8b8;
+  border-left: 4px solid #b45309;
+}
+
+#historySec .story-meta,
+#historySec .member-story-card p {
+  color: #333333;
+}
+
+#historySec .story-status.approved {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+#historySec .admin-editor-drawer {
+  background: #f8fafc;
+  color: #111111;
+  border: 1px dashed #92400e;
+}
+
+#historySec input,
+#historySec textarea {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #cbd5e1;
+}
   </style>
 </head>
 <body>
@@ -2434,6 +2493,7 @@ if (typeof _origSelfApprove === "function") {
   renderAuditLog();
 })();
 // ===== Protected Family History + Member Stories Vault (Sync Hardened) =====
+// ===== Public Chronicle + Instant Public Member Stories (White Paper Theme) =====
 (function initFamilyHistoryVault() {
   const navTabs = document.querySelector("header .nav-tabs");
   const mainEl = document.querySelector("main");
@@ -2449,10 +2509,11 @@ if (typeof _origSelfApprove === "function") {
       : "";
   const CHRONICLE_URL = dbBaseUrl ? `${dbBaseUrl}/chronicle.json` : "";
   const STORIES_URL = dbBaseUrl ? `${dbBaseUrl}/memberStories.json` : "";
+  const FALLBACK_URL = typeof FIREBASE_DB_URL === "string" ? FIREBASE_DB_URL : "";
 
   const DEFAULT_CHRONICLE = {
     title: "দাশ পরিবারের মূল ইতিহাস",
-    body: "এখানে বংশের আদি পটভূমি, পৈতৃক ভিটার কথা এবং প্রজন্মের মূল ইতিহাস সংরক্ষিত থাকবে। শুধুমাত্র অ্যাডমিন কোড দিয়ে এই অংশটি পরিবর্তন করা যাবে।",
+    body: "এখানে মূল পারিবারিক ইতিহাস থাকবে। সবাই পাসওয়ার্ড ছাড়াই এটি পড়তে পারবেন।",
     updatedAt: 0
   };
 
@@ -2460,14 +2521,13 @@ if (typeof _origSelfApprove === "function") {
   let memberStories = safeLoad(STORIES_KEY, []);
   let adminUnlocked = false;
 
-  function esc(v) {
-    return String(v || "")
+  const esc = (v) =>
+    String(v || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
 
   const tabBtn = document.createElement("button");
   tabBtn.type = "button";
@@ -2475,8 +2535,7 @@ if (typeof _origSelfApprove === "function") {
   tabBtn.dataset.sec = "historySec";
   tabBtn.textContent = "পারিবারিক ইতিহাস";
   const installBtn = document.getElementById("installAppBtn");
-  if (installBtn) navTabs.insertBefore(tabBtn, installBtn);
-  else navTabs.appendChild(tabBtn);
+  installBtn ? navTabs.insertBefore(tabBtn, installBtn) : navTabs.appendChild(tabBtn);
 
   const sec = document.createElement("section");
   sec.className = "section";
@@ -2486,8 +2545,8 @@ if (typeof _origSelfApprove === "function") {
       <div class="chronicle-locked-card">
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
           <div>
-            <h2 id="chronicleHeading" style="font-family:'Tiro Bangla',serif;color:var(--gold);font-size:22px;"></h2>
-            <span class="chronicle-badge">🔒 শুধু অ্যাডমিন এডিট করতে পারবেন</span>
+            <h2 id="chronicleHeading" style="font-family:'Tiro Bangla',serif;font-size:22px;"></h2>
+            <span class="chronicle-badge">সবাই পড়তে পারবেন • শুধু অ্যাডমিন এডিট করতে পারবেন</span>
           </div>
           <button type="button" class="action-btn" id="toggleAdminHistoryBtn">অ্যাডমিন আনলক</button>
         </div>
@@ -2500,7 +2559,7 @@ if (typeof _origSelfApprove === "function") {
             <input type="text" id="chronicleTitleInp" />
           </div>
           <div class="field">
-            <label>মূল পারিবারিক ইতিহাস (শুধু আপনি সেভ করতে পারবেন)</label>
+            <label>মূল পারিবারিক ইতিহাস</label>
             <textarea id="chronicleBodyInp" rows="8"></textarea>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2512,9 +2571,9 @@ if (typeof _origSelfApprove === "function") {
       </div>
 
       <div class="member-story-card">
-        <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);font-size:21px;margin-bottom:4px;">সদস্যদের লেখা পারিবারিক ইতিহাস</h2>
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-          পরিবারের যেকোনো সদস্য নিজের স্মৃতি বা ইতিহাস লিখতে পারবেন। আপনার অনুমোদনের পর তা সবার জন্য প্রকাশিত হবে।
+        <h2 style="font-family:'Tiro Bangla',serif;font-size:21px;margin-bottom:4px;">সদস্যদের লেখা পারিবারিক ইতিহাস</h2>
+        <p style="font-size:12.5px;margin-bottom:12px;">
+          যেকোনো সদস্য এখানে ইতিহাস লিখলে তা সাথে সাথে সবার জন্য দেখা যাবে।
         </p>
 
         <div class="field">
@@ -2522,14 +2581,14 @@ if (typeof _origSelfApprove === "function") {
           <input type="text" id="storyAuthorInp" placeholder="যেমন: রাখাল শাখার সুদীপ্ত" />
         </div>
         <div class="field">
-          <label>বিষয় / সাল</label>
-          <input type="text" id="storyTopicInp" placeholder="যেমন: পৈতৃক বাড়ির দুর্গাপূজা (১৯৯৫)" />
+          <label>বিষয় / সাল</label>
+          <input type="text" id="storyTopicInp" placeholder="যেমন: পৈতৃক বাড়ির স্মৃতি" />
         </div>
         <div class="field">
           <label>আপনার লেখা ইতিহাস</label>
-          <textarea id="storyTextInp" rows="4" placeholder="এখানে আপনার জানা গল্প বা ইতিহাস লিখুন..."></textarea>
+          <textarea id="storyTextInp" rows="4" placeholder="এখানে আপনার জানা ইতিহাস লিখুন..."></textarea>
         </div>
-        <button type="button" class="primary-btn" id="submitStoryBtn">ইতিহাস জমা দিন</button>
+        <button type="button" class="primary-btn" id="submitStoryBtn">ইতিহাস প্রকাশ করুন</button>
         <div class="msg" id="storyMsg"></div>
 
         <div id="memberStoriesList" style="margin-top:14px;"></div>
@@ -2537,64 +2596,6 @@ if (typeof _origSelfApprove === "function") {
     </div>
   `;
   mainEl.appendChild(sec);
-
-  tabBtn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-    tabBtn.classList.add("active");
-    sec.classList.add("active");
-    loadHistoryFromCloud();
-    renderHistoryVault();
-  });
-
-  async function saveChronicleToCloud() {
-    localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
-    if (!CHRONICLE_URL) return false;
-    const res = await fetch(CHRONICLE_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(chronicle)
-    });
-    return res.ok;
-  }
-
-  async function saveStoriesToCloud() {
-    localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
-    if (!STORIES_URL) return false;
-    const res = await fetch(STORIES_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(memberStories)
-    });
-    return res.ok;
-  }
-
-  async function loadHistoryFromCloud() {
-    if (!CHRONICLE_URL && !STORIES_URL) return;
-    try {
-      const [cRes, sRes] = await Promise.all([
-        CHRONICLE_URL ? fetch(CHRONICLE_URL, { cache: "no-store" }) : null,
-        STORIES_URL ? fetch(STORIES_URL, { cache: "no-store" }) : null
-      ]);
-
-      if (cRes && cRes.ok) {
-        const remoteChronicle = await cRes.json();
-        if (remoteChronicle && typeof remoteChronicle === "object" && (remoteChronicle.body || remoteChronicle.title)) {
-          chronicle = remoteChronicle;
-          localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
-        }
-      }
-
-      if (sRes && sRes.ok) {
-        const remoteStories = await sRes.json();
-        if (Array.isArray(remoteStories)) {
-          memberStories = remoteStories;
-          localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
-        }
-      }
-      renderHistoryVault();
-    } catch {}
-  }
 
   function renderHistoryVault() {
     const h = document.getElementById("chronicleHeading");
@@ -2610,51 +2611,107 @@ if (typeof _origSelfApprove === "function") {
 
     const listEl = document.getElementById("memberStoriesList");
     if (!listEl) return;
-    const visibleStories = adminUnlocked
-      ? memberStories
-      : memberStories.filter((s) => s.status === "approved");
-
-    if (!visibleStories.length) {
-      listEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">এখনো কোনো অনুমোদিত ইতিহাস নেই।</div>`;
+    if (!memberStories.length) {
+      listEl.innerHTML = `<div style="font-size:13px;color:#333;">এখনো কোনো সদস্যের ইতিহাস যুক্ত হয়নি।</div>`;
       return;
     }
 
-    listEl.innerHTML = visibleStories.map((s) => {
-      const realIdx = memberStories.findIndex((x) => x.id === s.id);
-      const isApproved = s.status === "approved";
-      return `
-        <div class="story-item">
-          <div class="story-meta">
-            <span><strong style="color:var(--gold);">${esc(s.author)}</strong> • ${esc(s.topic || "স্মৃতি")}</span>
-            <span class="story-status ${isApproved ? "approved" : "pending"}">${isApproved ? "প্রকাশিত" : "অপেক্ষমাণ"}</span>
-          </div>
-          <div style="font-size:13.5px;line-height:1.65;white-space:pre-wrap;">${esc(s.text)}</div>
-          ${adminUnlocked ? `
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-              ${!isApproved ? `<button type="button" class="action-btn" onclick="approveMemberStory(${realIdx})">প্রকাশ করুন</button>` : ""}
-              <button type="button" class="tab-btn" onclick="promoteStoryToChronicle(${realIdx})">মূল ইতিহাসে নিন</button>
-              <button type="button" class="tab-btn" onclick="deleteMemberStory(${realIdx})">মুছুন</button>
-            </div>
-          ` : ""}
+    listEl.innerHTML = memberStories.map((s, idx) => `
+      <div class="story-item">
+        <div class="story-meta">
+          <span><strong>${esc(s.author)}</strong> • ${esc(s.topic || "স্মৃতি")}</span>
+          <span class="story-status approved">প্রকাশিত</span>
         </div>
-      `;
-    }).join("");
+        <div style="font-size:13.5px;line-height:1.7;white-space:pre-wrap;color:#111;">${esc(s.text)}</div>
+        ${adminUnlocked ? `
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" class="tab-btn" onclick="promoteStoryToChronicle(${idx})">মূল ইতিহাসে নিন</button>
+            <button type="button" class="tab-btn" onclick="deleteMemberStory(${idx})">মুছুন</button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("");
   }
 
+  async function saveJson(url, data) {
+    if (!url) return false;
+    try {
+      const r = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      return r.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadHistoryFromCloud() {
+    let loadedChronicle = false;
+    let loadedStories = false;
+
+    if (CHRONICLE_URL) {
+      try {
+        const r = await fetch(CHRONICLE_URL, { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (d && (d.title || d.body)) {
+            chronicle = d;
+            localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+            loadedChronicle = true;
+          }
+        }
+      } catch {}
+    }
+
+    if (STORIES_URL) {
+      try {
+        const r = await fetch(STORIES_URL, { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (Array.isArray(d)) {
+            memberStories = d;
+            localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
+            loadedStories = true;
+          }
+        }
+      } catch {}
+    }
+
+    if ((!loadedChronicle || !loadedStories) && FALLBACK_URL) {
+      try {
+        const r = await fetch(FALLBACK_URL, { cache: "no-store" });
+        if (r.ok) {
+          const root = await r.json();
+          if (!loadedChronicle && root?.chronicle && (root.chronicle.title || root.chronicle.body)) {
+            chronicle = root.chronicle;
+            localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+          }
+          if (!loadedStories && Array.isArray(root?.memberStories)) {
+            memberStories = root.memberStories;
+            localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
+          }
+        }
+      } catch {}
+    }
+    renderHistoryVault();
+  }
+
+  tabBtn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    tabBtn.classList.add("active");
+    sec.classList.add("active");
+    loadHistoryFromCloud();
+    renderHistoryVault();
+  });
+
   document.getElementById("toggleAdminHistoryBtn").addEventListener("click", () => {
-    if (adminUnlocked) {
-      adminUnlocked = false;
-      renderHistoryVault();
-      return;
-    }
-    const code = prompt("অ্যাডমিন কোড দিন:");
-    if (code !== ADMIN_PASSCODE) {
-      alert("ভুল অ্যাডমিন কোড।");
-      return;
-    }
+    if (adminUnlocked) return (adminUnlocked = false, renderHistoryVault());
+    if (prompt("অ্যাডমিন কোড দিন:") !== ADMIN_PASSCODE) return alert("ভুল অ্যাডমিন কোড।");
     adminUnlocked = true;
     renderHistoryVault();
-    if (typeof showSacredToast === "function") showSacredToast("অ্যাডমিন ইতিহাস এডিটর আনলক হয়েছে");
   });
 
   document.getElementById("lockChronicleBtn").addEventListener("click", () => {
@@ -2664,21 +2721,18 @@ if (typeof _origSelfApprove === "function") {
 
   document.getElementById("saveChronicleBtn").addEventListener("click", async () => {
     const msg = document.getElementById("chronicleMsg");
-    if (!adminUnlocked) {
-      msg.textContent = "আগে অ্যাডমিন কোড দিয়ে আনলক করুন।";
-      msg.classList.add("err");
-      return;
-    }
+    if (!adminUnlocked) return;
     chronicle = {
       title: document.getElementById("chronicleTitleInp").value.trim() || DEFAULT_CHRONICLE.title,
       body: document.getElementById("chronicleBodyInp").value.trim() || DEFAULT_CHRONICLE.body,
       updatedAt: Date.now()
     };
-    const ok = await saveChronicleToCloud();
+    localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+    const ok = await saveJson(CHRONICLE_URL, chronicle);
     msg.classList.toggle("err", !ok);
     msg.textContent = ok
-      ? "মূল ইতিহাস Firebase-এ সেভ হয়েছে—সব ইউজার এখন এটি দেখতে পাবেন।"
-      : "লোকাল সেভ হয়েছে, কিন্তু Firebase-এ সেভ হয়নি (Rules চেক করুন)।";
+      ? "মূল ইতিহাস সেভ হয়েছে—সবাই কোড ছাড়াই দেখতে পাবেন।"
+      : "Firebase-এ সেভ হয়নি (Rules চেক করুন)।";
     renderHistoryVault();
   });
 
@@ -2688,8 +2742,8 @@ if (typeof _origSelfApprove === "function") {
     const text = document.getElementById("storyTextInp").value.trim();
     const msg = document.getElementById("storyMsg");
     if (!author || !text) {
-      msg.textContent = "নাম এবং ইতিহাস—দুটোই লিখুন।";
       msg.classList.add("err");
+      msg.textContent = "নাম এবং ইতিহাস—দুটোই লিখুন।";
       return;
     }
     memberStories.unshift({
@@ -2697,46 +2751,40 @@ if (typeof _origSelfApprove === "function") {
       author,
       topic,
       text,
-      status: "pending",
+      status: "approved",
       at: new Date().toLocaleDateString("bn-BD")
     });
+    localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
     document.getElementById("storyAuthorInp").value = "";
     document.getElementById("storyTopicInp").value = "";
     document.getElementById("storyTextInp").value = "";
-    const ok = await saveStoriesToCloud();
+    const ok = await saveJson(STORIES_URL, memberStories);
     msg.classList.toggle("err", !ok);
-    msg.textContent = ok
-      ? "আপনার লেখা জমা হয়েছে। অ্যাডমিন অনুমোদনের পর দেখা যাবে।"
-      : "লোকাল সেভ হয়েছে, কিন্তু Firebase সিঙ্ক হয়নি।";
+    msg.textContent = ok ? "আপনার ইতিহাস প্রকাশিত হয়েছে।" : "লোকাল সেভ হয়েছে, Firebase Rules চেক করুন।";
     renderHistoryVault();
   });
-
-  window.approveMemberStory = async (idx) => {
-    if (!adminUnlocked || !memberStories[idx]) return;
-    memberStories[idx].status = "approved";
-    await saveStoriesToCloud();
-    renderHistoryVault();
-  };
 
   window.promoteStoryToChronicle = async (idx) => {
     if (!adminUnlocked || !memberStories[idx]) return;
     const s = memberStories[idx];
     chronicle.body = `${chronicle.body}\n\n[${s.topic || "সদস্যের সংযোজন"} — ${s.author}]\n${s.text}`.trim();
     chronicle.updatedAt = Date.now();
-    await saveChronicleToCloud();
+    localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+    await saveJson(CHRONICLE_URL, chronicle);
     renderHistoryVault();
   };
 
   window.deleteMemberStory = async (idx) => {
     if (!adminUnlocked || !memberStories[idx]) return;
     memberStories.splice(idx, 1);
-    await saveStoriesToCloud();
+    localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
+    await saveJson(STORIES_URL, memberStories);
     renderHistoryVault();
   };
 
   renderHistoryVault();
   loadHistoryFromCloud();
-  setInterval(loadHistoryFromCloud, 20000);
+  setInterval(loadHistoryFromCloud, 15000);
 })();
   </script>
 </body>
