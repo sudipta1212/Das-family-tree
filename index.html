@@ -2786,6 +2786,207 @@ if (typeof _origSelfApprove === "function") {
   loadHistoryFromCloud();
   setInterval(loadHistoryFromCloud, 15000);
 })();
+    // ===== Family Tree AI Assistant (Exact Lineage + Generation Calculator) =====
+(function initFamilyTreeAI() {
+  const mainEl = document.querySelector("main");
+  const navTabs = document.querySelector("header .nav-tabs");
+  if (!mainEl || !navTabs || document.getElementById("familyAiSec")) return;
+
+  // 1. Add Tab
+  const tabBtn = document.createElement("button");
+  tabBtn.type = "button";
+  tabBtn.className = "tab-btn";
+  tabBtn.dataset.sec = "familyAiSec";
+  tabBtn.textContent = "বংশ AI";
+  const installBtn = document.getElementById("installAppBtn");
+  installBtn ? navTabs.insertBefore(tabBtn, installBtn) : navTabs.appendChild(tabBtn);
+
+  // 2. Add Section
+  const sec = document.createElement("section");
+  sec.className = "section";
+  sec.id = "familyAiSec";
+  sec.innerHTML = `
+    <div style="background:#fff;color:#111;border:1px solid #d6c79c;border-radius:14px;padding:18px;box-shadow:0 10px 26px rgba(0,0,0,.14);">
+      <h2 style="font-family:'Tiro Bangla',serif;color:#111;font-size:22px;margin-bottom:6px;">দাশ পরিবার AI বংশ-সহায়ক</h2>
+      <p style="font-size:13px;color:#444;margin-bottom:12px;">
+        নাম লিখুন বা প্রশ্ন করুন—যেমন: <strong>সুদীপ্ত</strong>, <strong>রামেশ্বর কার বাবা</strong>, <strong>অনুপ কততম বংশধর</strong>, অথবা <strong>সুদীপ্ত ও অনুপের সম্পর্ক</strong>।
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input type="text" id="familyAiInput" placeholder="নাম বা প্রশ্ন লিখুন..." style="flex:1;min-width:220px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;color:#111;background:#fff;" />
+        <button type="button" class="primary-btn" id="familyAiAskBtn">জানুন</button>
+      </div>
+      <div id="familyAiQuickChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+      <div id="familyAiResult" style="background:#fafafa;border:1px solid #e5dec9;border-radius:10px;padding:14px;line-height:1.75;color:#111;white-space:pre-wrap;"></div>
+    </div>
+  `;
+  mainEl.appendChild(sec);
+
+  tabBtn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    tabBtn.classList.add("active");
+    sec.classList.add("active");
+    renderChips();
+  });
+
+  function getMembers() {
+    if (Array.isArray(window.approvedTree)) return window.approvedTree;
+    if (typeof approvedTree !== "undefined" && Array.isArray(approvedTree)) return approvedTree;
+    return [];
+  }
+
+  function norm(s) {
+    return String(s || "").trim().toLowerCase();
+  }
+
+  function buildIndex(members) {
+    const byId = new Map();
+    const childrenMap = new Map();
+    members.forEach((m, i) => {
+      const id = String(m.id ?? m._id ?? m.name ?? i);
+      byId.set(id, { ...m, _id: id });
+    });
+    byId.forEach((m) => {
+      const pid = m.parentId ?? m.fatherId ?? m.parent ?? null;
+      if (pid != null && byId.has(String(pid))) {
+        const key = String(pid);
+        if (!childrenMap.has(key)) childrenMap.set(key, []);
+        childrenMap.get(key).push(m);
+      }
+    });
+    return { byId, childrenMap };
+  }
+
+  function getAncestors(node, byId) {
+    const chain = [];
+    const seen = new Set();
+    let cur = node;
+    while (cur && !seen.has(cur._id)) {
+      seen.add(cur._id);
+      chain.unshift(cur);
+      const pid = cur.parentId ?? cur.fatherId ?? cur.parent ?? null;
+      cur = pid != null ? byId.get(String(pid)) : null;
+    }
+    return chain;
+  }
+
+  function describePerson(node, byId, childrenMap) {
+    const chain = getAncestors(node, byId);
+    const gen = chain.length;
+    const kids = childrenMap.get(node._id) || [];
+    const lineage = chain.map((x) => x.name).join(" → ");
+    const lines = [
+      `নাম: ${node.name || "অজানা"}`,
+      `অবস্থান: ${gen}তম বংশধর`,
+      `মূল ধারা (শুরু থেকে): ${lineage || node.name}`
+    ];
+    if (chain.length > 1) {
+      lines.push(`পিতা/অভিভাবক: ${chain[chain.length - 2].name}`);
+    }
+    if (node.branch || node.shaakha) lines.push(`শাখা: ${node.branch || node.shaakha}`);
+    if (node.spouse) lines.push(`সহধর্মিণী/জীবনসঙ্গী: ${node.spouse}`);
+    if (node.born || node.birthYear) lines.push(`জন্ম: ${node.born || node.birthYear}`);
+    if (node.note || node.bio || node.details) {
+      lines.push(`বিবরণ: ${node.note || node.bio || node.details}`);
+    }
+    lines.push(
+      kids.length
+        ? `সন্তান (${kids.length} জন): ${kids.map((k) => k.name).join(", ")}`
+        : "সন্তান: তালিকায় যুক্ত নেই"
+    );
+    return lines.join("\n");
+  }
+
+  function findRelationship(a, b, byId) {
+    const chainA = getAncestors(a, byId);
+    const chainB = getAncestors(b, byId);
+    const setA = new Map(chainA.map((x, idx) => [x._id, idx]));
+    let lca = null;
+    let idxB = -1;
+    for (let i = chainB.length - 1; i >= 0; i--) {
+      if (setA.has(chainB[i]._id)) {
+        lca = chainB[i];
+        idxB = i;
+        break;
+      }
+    }
+    if (!lca) return `${a.name} ও ${b.name}-এর সরাসরি সংযোগ ট্রি-তে পাওয়া যায়নি।`;
+    const idxA = setA.get(lca._id);
+    const upA = chainA.length - 1 - idxA;
+    const upB = chainB.length - 1 - idxB;
+    if (upA === 1 && upB === 0) return `${a.name} হলেন ${b.name}-এর পিতা/অভিভাবক।`;
+    if (upB === 1 && upA === 0) return `${b.name} হলেন ${a.name}-এর পিতা/অভিভাবক।`;
+    if (upA === 1 && upB === 1) return `${a.name} ও ${b.name} পরস্পর ভাইবোন (সাধারণ পূর্বপুরুষ: ${lca.name})।`;
+    return `${a.name} ও ${b.name}-এর সাধারণ পূর্বপুরুষ: ${lca.name} (${a.name} ${upA} ধাপ নিচে, ${b.name} ${upB} ধাপ নিচে)।`;
+  }
+
+  function answerQuery(q) {
+    const members = getMembers();
+    if (!members.length) {
+      return "এখনো বংশানুক্রমের সদস্য তালিকা লোড হয়নি। আগে 'বংশানুক্রম ট্রি' ট্যাব খুলে ডেটা লোড করুন।";
+    }
+    const { byId, childrenMap } = buildIndex(members);
+    const all = Array.from(byId.values());
+    const nq = norm(q);
+    if (!nq) return "অনুগ্রহ করে একটি নাম বা প্রশ্ন লিখুন।";
+
+    const matches = all.filter((m) => norm(m.name).includes(nq));
+    if (matches.length >= 2 && (nq.includes("সম্পর্ক") || nq.includes("ও ") || nq.includes("এবং"))) {
+      return findRelationship(matches[0], matches[1], byId);
+    }
+
+    // Check "X ও Y" pattern
+    const parts = q.split(/\s*(?:ও|এবং|vs|,)\s*/i).map(norm).filter(Boolean);
+    if (parts.length === 2) {
+      const m1 = all.find((m) => norm(m.name).includes(parts[0]));
+      const m2 = all.find((m) => norm(m.name).includes(parts[1]));
+      if (m1 && m2) return findRelationship(m1, m2, byId);
+    }
+
+    if (!matches.length) {
+      return `"${q}" নামের কোনো সদস্য বংশানুক্রমে পাওয়া যায়নি। বানান বা শাখার নাম দিয়ে চেষ্টা করুন।`;
+    }
+
+    if (matches.length === 1) {
+      return describePerson(matches[0], byId, childrenMap);
+    }
+
+    return (
+      `একাধিক মিল পাওয়া গেছে (${matches.length} জন):\n\n` +
+      matches.slice(0, 5).map((m, i) => `${i + 1}. ` + describePerson(m, byId, childrenMap)).join("\n\n---\n\n")
+    );
+  }
+
+  function renderChips() {
+    const chipsEl = document.getElementById("familyAiQuickChips");
+    const members = getMembers();
+    if (!chipsEl || !members.length || chipsEl.dataset.ready) return;
+    chipsEl.dataset.ready = "1";
+    members.slice(0, 6).forEach((m) => {
+      if (!m.name) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab-btn";
+      btn.textContent = m.name;
+      btn.onclick = () => {
+        document.getElementById("familyAiInput").value = m.name;
+        document.getElementById("familyAiResult").textContent = answerQuery(m.name);
+      };
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  document.getElementById("familyAiAskBtn").addEventListener("click", () => {
+    const q = document.getElementById("familyAiInput").value;
+    document.getElementById("familyAiResult").textContent = answerQuery(q);
+  });
+
+  document.getElementById("familyAiInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      document.getElementById("familyAiAskBtn").click();
+    }
+  });
+})();
   </script>
 </body>
 </html>
