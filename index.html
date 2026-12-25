@@ -2433,7 +2433,7 @@ if (typeof _origSelfApprove === "function") {
 
   renderAuditLog();
 })();
-// ===== Protected Family History + Member Stories Vault (Fixed Sync) =====
+// ===== Protected Family History + Member Stories Vault (Sync Hardened) =====
 (function initFamilyHistoryVault() {
   const navTabs = document.querySelector("header .nav-tabs");
   const mainEl = document.querySelector("main");
@@ -2445,7 +2445,7 @@ if (typeof _origSelfApprove === "function") {
 
   const dbBaseUrl =
     typeof FIREBASE_DB_URL === "string"
-      ? FIREBASE_DB_URL.replace(/\/familyData\.json(\?.*)?$/i, "")
+      ? FIREBASE_DB_URL.replace(/\/[^/]+\.json(\?.*)?$/i, "")
       : "";
   const CHRONICLE_URL = dbBaseUrl ? `${dbBaseUrl}/chronicle.json` : "";
   const STORIES_URL = dbBaseUrl ? `${dbBaseUrl}/memberStories.json` : "";
