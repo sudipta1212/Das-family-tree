@@ -737,6 +737,88 @@ body::after {
   color: #fff !important;
   border: none !important;
 }
+    /* ===== Protected Family Chronicle & Member Stories ===== */
+.chronicle-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 960px) { .chronicle-grid { grid-template-columns: 1fr; } }
+
+.chronicle-locked-card,
+.member-story-card {
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.chronicle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(246, 201, 104, 0.16);
+  color: var(--gold);
+  border: 1px solid rgba(246, 201, 104, 0.35);
+}
+
+.chronicle-body {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgba(255, 253, 248, 0.06), rgba(6, 12, 26, 0.72));
+  border: 1px solid rgba(246, 201, 104, 0.22);
+  color: #f8fafc;
+  font-size: 14.5px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.admin-editor-drawer {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(6, 12, 26, 0.85);
+  border: 1px dashed rgba(246, 201, 104, 0.45);
+}
+
+.story-item {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 10px;
+}
+
+.story-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.story-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.story-status.approved {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+.story-status.pending {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
   </style>
 </head>
 <body>
@@ -2350,6 +2432,293 @@ if (typeof _origSelfApprove === "function") {
   }
 
   renderAuditLog();
+})();
+    // ===== Protected Family History + Member Stories Vault =====
+(function initFamilyHistoryVault() {
+  const navTabs = document.querySelector("header .nav-tabs");
+  const mainEl = document.querySelector("main");
+  if (!navTabs || !mainEl || document.getElementById("historySec")) return;
+
+  const CHRONICLE_KEY = "dasFamilyChronicleV6";
+  const STORIES_KEY = "dasFamilyMemberStoriesV6";
+  const ADMIN_PASSCODE = typeof REQUIRED_CODE === "string" ? REQUIRED_CODE : "2026";
+
+  const DEFAULT_CHRONICLE = {
+    title: "দাস পরিবারের মূল ইতিহাস",
+    body: "এখানে বংশের আদি পটভূমি, পৈতৃক ভিটার কথা এবং প্রজন্মের মূল ইতিহাস সংরক্ষিত থাকবে। শুধুমাত্র অ্যাডমিন কোড দিয়ে এই অংশটি পরিবর্তন করা যাবে।",
+    updatedAt: 0
+  };
+
+  let chronicle = safeLoad(CHRONICLE_KEY, DEFAULT_CHRONICLE);
+  let memberStories = safeLoad(STORIES_KEY, []);
+  let adminUnlocked = false;
+
+  function esc(v) {
+    return String(v || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // 1. Add Header Tab & Section
+  const tabBtn = document.createElement("button");
+  tabBtn.type = "button";
+  tabBtn.className = "tab-btn";
+  tabBtn.dataset.sec = "historySec";
+  tabBtn.textContent = "পারিবারিক ইতিহাস";
+  const installBtn = document.getElementById("installAppBtn");
+  if (installBtn) navTabs.insertBefore(tabBtn, installBtn);
+  else navTabs.appendChild(tabBtn);
+
+  const sec = document.createElement("section");
+  sec.className = "section";
+  sec.id = "historySec";
+  sec.innerHTML = `
+    <div class="chronicle-grid">
+      <div class="chronicle-locked-card">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+          <div>
+            <h2 id="chronicleHeading" style="font-family:'Tiro Bangla',serif;color:var(--gold);font-size:22px;"></h2>
+            <span class="chronicle-badge">🔒 শুধু অ্যাডমিন এডিট করতে পারবেন</span>
+          </div>
+          <button type="button" class="action-btn" id="toggleAdminHistoryBtn">অ্যাডমিন আনলক</button>
+        </div>
+
+        <div class="chronicle-body" id="chronicleBodyView"></div>
+
+        <div class="admin-editor-drawer" id="adminChronicleDrawer" style="display:none;">
+          <div class="field">
+            <label>ইতিহাসের শিরোনাম</label>
+            <input type="text" id="chronicleTitleInp" />
+          </div>
+          <div class="field">
+            <label>মূল পারিবারিক ইতিহাস (শুধু আপনি সেভ করতে পারবেন)</label>
+            <textarea id="chronicleBodyInp" rows="8"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="action-btn" id="saveChronicleBtn">ইতিহাস সেভ ও সিঙ্ক</button>
+            <button type="button" class="tab-btn" id="lockChronicleBtn">লক করুন</button>
+          </div>
+          <div class="msg" id="chronicleMsg"></div>
+        </div>
+      </div>
+
+      <div class="member-story-card">
+        <h2 style="font-family:'Tiro Bangla',serif;color:var(--gold);font-size:21px;margin-bottom:4px;">সদস্যদের লেখা পারিবারিক ইতিহাস</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+          পরিবারের যেকোনো সদস্য নিজের স্মৃতি বা ইতিহাস লিখতে পারবেন। আপনার অনুমোদনের পর তা সবার জন্য প্রকাশিত হবে।
+        </p>
+
+        <div class="field">
+          <label>আপনার নাম ও শাখা</label>
+          <input type="text" id="storyAuthorInp" placeholder="যেমন: রাখাল শাখার সুদীপ্ত" />
+        </div>
+        <div class="field">
+          <label>বিষয় / সাল</label>
+          <input type="text" id="storyTopicInp" placeholder="যেমন: পৈতৃক বাড়ির দুর্গাপূজা (১৯৯৫)" />
+        </div>
+        <div class="field">
+          <label>আপনার লেখা ইতিহাস</label>
+          <textarea id="storyTextInp" rows="4" placeholder="এখানে আপনার জানা গল্প বা ইতিহাস লিখুন..."></textarea>
+        </div>
+        <button type="button" class="primary-btn" id="submitStoryBtn">ইতিহাস জমা দিন</button>
+        <div class="msg" id="storyMsg"></div>
+
+        <div id="memberStoriesList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  `;
+  mainEl.appendChild(sec);
+
+  tabBtn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    tabBtn.classList.add("active");
+    sec.classList.add("active");
+    renderHistoryVault();
+  });
+
+  function syncHistoryCloud() {
+    if (typeof FIREBASE_DB_URL !== "string") return;
+    const now = Date.now();
+    chronicle.updatedAt = now;
+    if (typeof lastUpdatedAt !== "undefined") lastUpdatedAt = now;
+    localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+    localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
+
+    fetch(FIREBASE_DB_URL, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((existing) => {
+        const base = existing && typeof existing === "object" ? existing : {};
+        return fetch(FIREBASE_DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...base,
+            tree: typeof approvedTree !== "undefined" ? approvedTree : base.tree,
+            pending: typeof pendingQueue !== "undefined" ? pendingQueue : base.pending,
+            gallery: typeof galleryList !== "undefined" ? galleryList : base.gallery,
+            opinions: typeof opinions !== "undefined" ? opinions : base.opinions,
+            chronicle,
+            memberStories,
+            updatedAt: now
+          })
+        });
+      })
+      .catch(() => {});
+  }
+
+  function renderHistoryVault() {
+    document.getElementById("chronicleHeading").textContent = chronicle.title || DEFAULT_CHRONICLE.title;
+    document.getElementById("chronicleBodyView").textContent = chronicle.body || DEFAULT_CHRONICLE.body;
+    document.getElementById("chronicleTitleInp").value = chronicle.title || "";
+    document.getElementById("chronicleBodyInp").value = chronicle.body || "";
+    document.getElementById("adminChronicleDrawer").style.display = adminUnlocked ? "block" : "none";
+
+    const listEl = document.getElementById("memberStoriesList");
+    const visibleStories = adminUnlocked
+      ? memberStories
+      : memberStories.filter((s) => s.status === "approved");
+
+    if (!visibleStories.length) {
+      listEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">এখনো কোনো অনুমোদিত ইতিহাস নেই।</div>`;
+      return;
+    }
+
+    listEl.innerHTML = visibleStories.map((s) => {
+      const realIdx = memberStories.findIndex((x) => x.id === s.id);
+      const isApproved = s.status === "approved";
+      return `
+        <div class="story-item">
+          <div class="story-meta">
+            <span><strong style="color:var(--gold);">${esc(s.author)}</strong> • ${esc(s.topic || "স্মৃতি")}</span>
+            <span class="story-status ${isApproved ? "approved" : "pending"}">${isApproved ? "প্রকাশিত" : "অপেক্ষমাণ"}</span>
+          </div>
+          <div style="font-size:13.5px;line-height:1.65;white-space:pre-wrap;">${esc(s.text)}</div>
+          ${adminUnlocked ? `
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              ${!isApproved ? `<button type="button" class="action-btn" onclick="approveMemberStory(${realIdx})">প্রকাশ করুন</button>` : ""}
+              <button type="button" class="tab-btn" onclick="promoteStoryToChronicle(${realIdx})">মূল ইতিহাসে নিন</button>
+              <button type="button" class="tab-btn" onclick="deleteMemberStory(${realIdx})">মুছুন</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("toggleAdminHistoryBtn").addEventListener("click", () => {
+    if (adminUnlocked) {
+      adminUnlocked = false;
+      renderHistoryVault();
+      return;
+    }
+    const code = prompt("অ্যাডমিন কোড দিন:");
+    if (code !== ADMIN_PASSCODE) {
+      alert("ভুল অ্যাডমিন কোড।");
+      return;
+    }
+    adminUnlocked = true;
+    renderHistoryVault();
+    if (typeof showSacredToast === "function") showSacredToast("অ্যাডমিন ইতিহাস এডিটর আনলক হয়েছে");
+  });
+
+  document.getElementById("lockChronicleBtn").addEventListener("click", () => {
+    adminUnlocked = false;
+    renderHistoryVault();
+  });
+
+  document.getElementById("saveChronicleBtn").addEventListener("click", () => {
+    const msg = document.getElementById("chronicleMsg");
+    if (!adminUnlocked) {
+      msg.textContent = "আগে অ্যাডমিন কোড দিয়ে আনলক করুন।";
+      msg.classList.add("err");
+      return;
+    }
+    chronicle = {
+      title: document.getElementById("chronicleTitleInp").value.trim() || DEFAULT_CHRONICLE.title,
+      body: document.getElementById("chronicleBodyInp").value.trim() || DEFAULT_CHRONICLE.body,
+      updatedAt: Date.now()
+    };
+    msg.classList.remove("err");
+    msg.textContent = "মূল ইতিহাস সেভ ও সিঙ্ক হয়েছে।";
+    syncHistoryCloud();
+    renderHistoryVault();
+  });
+
+  document.getElementById("submitStoryBtn").addEventListener("click", () => {
+    const author = document.getElementById("storyAuthorInp").value.trim();
+    const topic = document.getElementById("storyTopicInp").value.trim();
+    const text = document.getElementById("storyTextInp").value.trim();
+    const msg = document.getElementById("storyMsg");
+    if (!author || !text) {
+      msg.textContent = "নাম এবং ইতিহাস—দুটোই লিখুন।";
+      msg.classList.add("err");
+      return;
+    }
+    memberStories.unshift({
+      id: "story-" + Date.now(),
+      author,
+      topic,
+      text,
+      status: "pending",
+      at: new Date().toLocaleDateString("bn-BD")
+    });
+    document.getElementById("storyAuthorInp").value = "";
+    document.getElementById("storyTopicInp").value = "";
+    document.getElementById("storyTextInp").value = "";
+    msg.classList.remove("err");
+    msg.textContent = "আপনার লেখা জমা হয়েছে। অ্যাডমিন অনুমোদনের পর দেখা যাবে।";
+    syncHistoryCloud();
+    renderHistoryVault();
+  });
+
+  window.approveMemberStory = (idx) => {
+    if (!adminUnlocked || !memberStories[idx]) return;
+    memberStories[idx].status = "approved";
+    syncHistoryCloud();
+    renderHistoryVault();
+  };
+
+  window.promoteStoryToChronicle = (idx) => {
+    if (!adminUnlocked || !memberStories[idx]) return;
+    const s = memberStories[idx];
+    chronicle.body = `${chronicle.body}\n\n[${s.topic || "সদস্যের সংযোজন"} — ${s.author}]\n${s.text}`.trim();
+    syncHistoryCloud();
+    renderHistoryVault();
+  };
+
+  window.deleteMemberStory = (idx) => {
+    if (!adminUnlocked || !memberStories[idx]) return;
+    memberStories.splice(idx, 1);
+    syncHistoryCloud();
+    renderHistoryVault();
+  };
+
+  // Hook pullCloud so chronicle & memberStories sync across devices
+  const _origPullCloud = window.pullCloud;
+  if (typeof _origPullCloud === "function") {
+    window.pullCloud = async function () {
+      await _origPullCloud();
+      try {
+        const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+        const remote = await res.json();
+        if (remote?.chronicle && (remote.chronicle.updatedAt || 0) >= (chronicle.updatedAt || 0)) {
+          chronicle = remote.chronicle;
+          localStorage.setItem(CHRONICLE_KEY, JSON.stringify(chronicle));
+        }
+        if (Array.isArray(remote?.memberStories)) {
+          memberStories = remote.memberStories;
+          localStorage.setItem(STORIES_KEY, JSON.stringify(memberStories));
+        }
+        renderHistoryVault();
+      } catch {}
+    };
+  }
+
+  renderHistoryVault();
 })();
   </script>
 </body>
