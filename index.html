@@ -593,6 +593,12 @@ body::after {
   align-items: center;
 }
 @media (max-width: 760px) { .milestone-form { grid-template-columns: 1fr; } } 
+    /* ===== Dedicated Tab for Relationship, Filters & Score ===== */
+#discoverySec .heritage-card,
+#discoverySec .premium-bar,
+#discoverySec .smart-toolbar {
+  margin-bottom: 14px;
+}
   </style>
 </head>
 <body>
@@ -1489,7 +1495,7 @@ if (typeof _origSelfApprove === "function") {
 
   refreshStats();
 })();
-    // ===== Lineage Discovery, Filters, Timeline & Heritage Score =====
+ // ===== Lineage Discovery, Filters, Timeline & Heritage Score (Tab Ready) =====
 (function initLineageSuite() {
   if (typeof approvedTree === "undefined" || document.getElementById("heritageScoreCard")) return;
 
@@ -1501,7 +1507,38 @@ if (typeof _origSelfApprove === "function") {
   let activeFilter = "all";
   let activeGenFilter = "all";
 
-  // Helper: map node -> parent & depth
+  // Ensure dedicated "সম্পর্ক ও স্কোর" tab & section exist
+  const navTabs = document.querySelector("header .nav-tabs");
+  const mainEl = document.querySelector("main");
+  if (!mainEl) return;
+
+  let discoverySec = document.getElementById("discoverySec");
+  if (!discoverySec) {
+    discoverySec = document.createElement("section");
+    discoverySec.className = "section";
+    discoverySec.id = "discoverySec";
+    mainEl.appendChild(discoverySec);
+  }
+
+  if (navTabs && !document.querySelector('.tab-btn[data-sec="discoverySec"]')) {
+    const tabBtn = document.createElement("button");
+    tabBtn.type = "button";
+    tabBtn.className = "tab-btn";
+    tabBtn.dataset.sec = "discoverySec";
+    tabBtn.textContent = "সম্পর্ক ও স্কোর";
+    const installBtn = document.getElementById("installAppBtn");
+    if (installBtn) navTabs.insertBefore(tabBtn, installBtn);
+    else navTabs.appendChild(tabBtn);
+
+    tabBtn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      tabBtn.classList.add("active");
+      discoverySec.classList.add("active");
+      refreshSuite();
+    });
+  }
+
   function buildIndex(root) {
     const parentMap = new Map();
     const depthMap = new Map();
@@ -1534,7 +1571,7 @@ if (typeof _origSelfApprove === "function") {
     const { parentMap, depthMap } = buildIndex(approvedTree);
     const nodeA = findNodeById(approvedTree, idA);
     const nodeB = findNodeById(approvedTree, idB);
-    if (!nodeA || !nodeB) return "সদস্য খুঁজে পাওয়া যায়নি।";
+    if (!nodeA || !nodeB) return "সদস্য খুঁজে পাওয়া যায়নি।";
 
     const ancA = getAncestorsWithDist(idA, parentMap);
     let cur = idB;
@@ -1545,13 +1582,13 @@ if (typeof _origSelfApprove === "function") {
       cur = parentMap.get(cur)?.id || null;
       distB += 1;
     }
-    if (!lca) return `${nodeA.name} ও ${nodeB.name}-এর সরাসরি শাখা সংযোগ পাওয়া যায়নি।`;
+    if (!lca) return `${nodeA.name} ও ${nodeB.name}-এর সরাসরি শাখা সংযোগ পাওয়া যায়নি।`;
 
     const distA = ancA.get(lca);
     if (distA === 0) return `${nodeB.name} হলেন ${nodeA.name}-এর ${distB} ধাপ নিচের বংশধর।`;
     if (distB === 0) return `${nodeA.name} হলেন ${nodeB.name}-এর ${distA} ধাপ নিচের বংশধর।`;
     if (distA === 1 && distB === 1) return `${nodeA.name} ও ${nodeB.name} পরস্পর ভাই/বোন বা সহোদর শাখা।`;
-    if (distA === 1 && distB > 1) return `${nodeA.name} হলেন ${nodeB.name}-এর কাকা / জেঠা / পিসি বা পূর্বপুরুষ গোত্রীয় অভিভাবক (${distB - 1} প্রজন্ম ব্যবধান)।`;
+    if (distA === 1 && distB > 1) return `${nodeA.name} হলেন ${nodeB.name}-এর কাকা / জেঠা / পিসি বা পূর্বপুরুষ গোত্রীয় অভিভাবক (${distB - 1} প্রজন্ম ব্যবধান)।`;
     if (distB === 1 && distA > 1) return `${nodeA.name} হলেন ${nodeB.name}-এর ভাইপো / ভাইঝি বা পরবর্তী প্রজন্মের সন্তান (${distA - 1} প্রজন্ম ব্যবধান)।`;
 
     const cousinDeg = Math.min(distA, distB) - 1;
@@ -1561,10 +1598,7 @@ if (typeof _origSelfApprove === "function") {
     return `${nodeA.name} ও ${nodeB.name} হলেন ${cousinDeg}তম কাজিন/জ্ঞাতি${removed ? ` (${removed} ধাপ ফারাক)` : ""} — ${dirNote}।`;
   }
 
-  // 1. Mount Heritage Score Card + Relationship Finder + Filter Chips inside <main>
-  const mainEl = document.querySelector("main");
-  const statsBar = document.getElementById("premiumStatsBar");
-
+  // 1. Mount Heritage Score Card + Relationship Finder inside #discoverySec
   const heritageCard = document.createElement("div");
   heritageCard.id = "heritageScoreCard";
   heritageCard.className = "heritage-card";
@@ -1597,16 +1631,15 @@ if (typeof _origSelfApprove === "function") {
       <select id="relMemberB"></select>
       <button type="button" class="action-btn" id="calcRelBtn">সম্পর্ক দেখুন</button>
     </div>
-    <div class="rel-result" id="relResultBox">যেকোনো দুজন সদস্য বেছে নিয়ে “সম্পর্ক দেখুন” চাপুন।</div>
+    <div class="rel-result" id="relResultBox">যেকোনো দুজন সদস্য বেছে নিয়ে “সম্পর্ক দেখুন” চাপুন।</div>
   `;
 
-  if (statsBar && statsBar.nextSibling) {
-    mainEl.insertBefore(heritageCard, statsBar.nextSibling);
-    mainEl.insertBefore(discoveryCard, heritageCard.nextSibling);
-  } else if (mainEl) {
-    mainEl.prepend(discoveryCard);
-    mainEl.prepend(heritageCard);
-  }
+  const statsBar = document.getElementById("premiumStatsBar");
+  const toolbar = mainEl.querySelector(":scope > .smart-toolbar");
+  if (statsBar && statsBar.parentElement !== discoverySec) discoverySec.appendChild(statsBar);
+  discoverySec.appendChild(heritageCard);
+  discoverySec.appendChild(discoveryCard);
+  if (toolbar && toolbar.parentElement !== discoverySec) discoverySec.appendChild(toolbar);
 
   // 2. Mount Family Timeline inside #opinionSec
   const opinionSec = document.getElementById("opinionSec");
@@ -1618,13 +1651,13 @@ if (typeof _origSelfApprove === "function") {
     tlCard.innerHTML = `
       <div class="heritage-head">
         <h3>Family Timeline / Milestones</h3>
-        <span style="font-size:12px;color:var(--muted);">জন্ম, বিয়ে ও পৈতৃক স্মৃতি</span>
+        <span style="font-size:12px;color:var(--muted);">জন্ম, বিয়ে ও পৈতৃক স্মৃতি</span>
       </div>
       <div class="milestone-form">
         <input type="text" id="msYear" placeholder="সাল (যেমন: ১৯৯৮)" />
         <select id="msType">
           <option value="জন্ম">জন্ম</option>
-          <option value="বিয়ে">বিয়ে</option>
+          <option value="বিয়ে">বিয়ে</option>
           <option value="পৈতৃক স্মৃতি">পৈতৃক স্মৃতি</option>
           <option value="পূজা / উৎসব">পূজা / উৎসব</option>
         </select>
@@ -1648,7 +1681,7 @@ if (typeof _origSelfApprove === "function") {
             <div style="margin-top:4px;font-size:13.5px;">${m.title}</div>
           </div>
         `).join("")
-      : `<div style="color:var(--muted);font-size:13px;">এখনো কোনো মাইলফলক যুক্ত হয়নি।</div>`;
+      : `<div style="color:var(--muted);font-size:13px;">এখনো কোনো মাইলফলক যুক্ত হয়নি।</div>`;
   }
 
   document.getElementById("addMsBtn")?.addEventListener("click", () => {
@@ -1658,7 +1691,7 @@ if (typeof _origSelfApprove === "function") {
     if (!title) return;
     milestones.push({ year: year || "—", type, title, at: Date.now() });
     localStorage.setItem(MILESTONE_KEY, JSON.stringify(milestones));
-    if (typeof pushCloud === "function") {
+    if (typeof FIREBASE_DB_URL === "string") {
       const now = Date.now();
       lastUpdatedAt = now;
       fetch(FIREBASE_DB_URL, {
@@ -1669,11 +1702,11 @@ if (typeof _origSelfApprove === "function") {
     }
     document.getElementById("msTitle").value = "";
     renderTimeline();
-    if (typeof showSacredToast === "function") showSacredToast("টাইমলাইনে নতুন স্মৃতি যুক্ত হয়েছে");
+    if (typeof showSacredToast === "function") showSacredToast("টাইমলাইনে নতুন স্মৃতি যুক্ত হয়েছে");
   });
 
   function refreshSuite() {
-    const { list, depthMap } = buildIndex(approvedTree);
+    const { list } = buildIndex(approvedTree);
     const total = list.length || 1;
     let points = 0, photoCount = 0, occCount = 0, spouseCount = 0, addrCount = 0;
     list.forEach(({ node }) => {
@@ -1690,7 +1723,6 @@ if (typeof _origSelfApprove === "function") {
     if (txt) txt.textContent = pct + "%";
     if (brk) brk.textContent = `ছবি: ${photoCount}/${total} • পেশা: ${occCount}/${total} • সঙ্গী: ${spouseCount}/${total} • ঠিকানা: ${addrCount}/${total}`;
 
-    // Populate Relationship selects
     const selA = document.getElementById("relMemberA");
     const selB = document.getElementById("relMemberB");
     if (selA && selB) {
@@ -1702,7 +1734,6 @@ if (typeof _origSelfApprove === "function") {
       if (prevB) selB.value = prevB;
     }
 
-    // Populate Generation filter
     const genSel = document.getElementById("genFilterSelect");
     if (genSel) {
       const maxGen = Math.max(1, ...list.map((x) => x.depth));
@@ -1712,7 +1743,6 @@ if (typeof _origSelfApprove === "function") {
       if (prevG) genSel.value = prevG;
     }
 
-    // Apply visual dimming/filtering on visible member items
     document.querySelectorAll("#columns .member-item").forEach((item) => {
       const nameText = item.querySelector(".item-name")?.textContent?.trim() || "";
       const match = list.find(({ node }) => node.name === nameText);
