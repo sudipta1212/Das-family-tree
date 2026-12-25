@@ -2603,7 +2603,7 @@ if (typeof _origSelfApprove === "function") {
     const ti = document.getElementById("chronicleTitleInp");
     const bi = document.getElementById("chronicleBodyInp");
     const drawer = document.getElementById("adminChronicleDrawer");
-    if (h) h.textContent = chronicle.title || DEFAULT_CHRONICLE.title;
+    if (h) h.textContent = "দাশ পরিবারের মূল ইতিহাস";
     if (b) b.textContent = chronicle.body || DEFAULT_CHRONICLE.body;
     if (ti && document.activeElement !== ti) ti.value = chronicle.title || "";
     if (bi && document.activeElement !== bi) bi.value = chronicle.body || "";
