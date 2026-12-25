@@ -2863,28 +2863,26 @@ if (typeof _origSelfApprove === "function") {
     }
     return [];
   }
-
   async function loadMembers(force = false) {
-    if (!force && cachedMembers.length) return cachedMembers;
-    const local = readLocalTree();
-    if (local.length) cachedMembers = local;
+      if (!force && cachedMembers.length) return cachedMembers;
+      const local = readLocalTree();
+      if (local.length) cachedMembers = local;
 
-const data = await res.json();
-
-const rawTree = data?.tree ?? data?.approvedTree ?? data;
-
-const flat = flattenTree(rawTree).filter((m) => m.name);
-
-if (flat.length) cachedMembers = flat;
-
-}
-
-} catch {}
-
-}
-    renderChips();
-    return cachedMembers;
+  if (typeof FIREBASE_DB_URL === "string" && FIREBASE_DB_URL) {
+    try {
+      const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const rawTree = data?.tree ?? data?.approvedTree ?? data;
+        const flat = flattenTree(rawTree).filter((m) => m.name);
+        if (flat.length) cachedMembers = flat;
+      }
+    } catch {}
   }
+
+  renderChips();
+  return cachedMembers;
+}
 
   function norm(s) {
     return String(s || "").trim().toLowerCase();
