@@ -599,6 +599,82 @@ body::after {
 #discoverySec .smart-toolbar {
   margin-bottom: 14px;
 }
+    /* ===== Swipeable Lightbox, Album Tags & Member Bio/Legacy ===== */
+.album-tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  align-items: center;
+}
+.album-tag-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-soft);
+  background: rgba(6, 12, 26, 0.78);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.album-tag-chip.active, .album-tag-chip:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-2));
+  color: #091022;
+  border-color: var(--gold);
+}
+.photo-tag-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(246, 201, 104, 0.16);
+  color: var(--gold);
+  border: 1px solid rgba(246, 201, 104, 0.35);
+}
+
+.lb-nav-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lb-counter {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.legacy-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(246, 201, 104, 0.06);
+  border: 1px solid rgba(246, 201, 104, 0.28);
+}
+.legacy-box h4 {
+  font-family: 'Tiro Bangla', serif;
+  color: var(--gold);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.legacy-quote-preview {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(6, 12, 26, 0.55);
+  color: #fff6dc;
+  font-size: 12.5px;
+  font-style: italic;
+}
   </style>
 </head>
 <body>
@@ -1787,6 +1863,267 @@ if (typeof _origSelfApprove === "function") {
 
   renderTimeline();
   refreshSuite();
+})();
+    // ===== Swipeable Lightbox, Album Tags & Member Bio/Legacy Notes =====
+(function initGalleryAndLegacySuite() {
+  if (typeof galleryList === "undefined" || document.getElementById("albumTagSelect")) return;
+
+  const ALBUM_TAGS = ["পূজা", "বিয়ে", "পৈতৃক ভিটা", "পুরোনো স্মৃতি"];
+  let activeAlbumTag = "সব";
+  let lbItems = [];
+  let lbIndex = -1;
+
+  // 1. Enhance Gallery Upload & Filter UI
+  const uploadBtn = document.getElementById("uploadFamPhotoBtn");
+  const captionInp = document.getElementById("famCaptionInput");
+  const gallerySec = document.getElementById("gallerySec");
+
+  if (uploadBtn && captionInp && !document.getElementById("albumTagSelect")) {
+    const tagSel = document.createElement("select");
+    tagSel.id = "albumTagSelect";
+    tagSel.style.cssText = "padding:8px 12px;border-radius:10px;border:1px solid var(--gold-soft);background:#070e1f;color:var(--gold);font-family:inherit;";
+    tagSel.innerHTML = ALBUM_TAGS.map((t) => `<option value="${t}">${t}</option>`).join("");
+    captionInp.insertAdjacentElement("afterend", tagSel);
+
+    const filterBar = document.createElement("div");
+    filterBar.className = "album-tag-bar";
+    filterBar.id = "albumFilterBar";
+    filterBar.style.marginBottom = "12px";
+    filterBar.innerHTML = ["সব", ...ALBUM_TAGS]
+      .map((t) => `<button type="button" class="album-tag-chip ${t === "সব" ? "active" : ""}" data-tag="${t}">${t}</button>`)
+      .join("");
+    uploadBtn.closest(".panel")?.insertAdjacentElement("afterend", filterBar);
+
+    filterBar.querySelectorAll(".album-tag-chip").forEach((chip) => {
+      chip.onclick = () => {
+        filterBar.querySelectorAll(".album-tag-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeAlbumTag = chip.dataset.tag;
+        renderGallery();
+      };
+    });
+
+    // Replace click handler cleanly to store tag & push to Firebase
+    uploadBtn.onclick = () => {
+      const f = document.getElementById("famPhotoInput")?.files?.[0];
+      if (!f) return;
+      const cap = captionInp.value.trim();
+      const tag = tagSel.value || "পুরোনো স্মৃতি";
+      compressImage(f, (src) => {
+        galleryList.unshift({ src, caption: cap, tag, at: Date.now() });
+        saveAll();
+        captionInp.value = "";
+        renderGallery();
+        if (typeof showSacredToast === "function") showSacredToast(`অ্যালবামে (${tag}) ছবি যুক্ত হয়েছে`);
+      }, { maxDim: 1600, quality: 0.92 });
+    };
+  }
+
+  // Upgrade renderGallery to filter & show tag badge
+  const _origRenderGallery = window.renderGallery;
+  if (typeof _origRenderGallery === "function") {
+    window.renderGallery = function () {
+      _origRenderGallery();
+      const grid = document.getElementById("galleryGrid");
+      if (!grid) return;
+      const filtered = galleryList
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => activeAlbumTag === "সব" || (item.tag || "পুরোনো স্মৃতি") === activeAlbumTag);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="panel" style="color:var(--muted);">"${activeAlbumTag}" ট্যাগে কোনো ছবি নেই।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ item, idx }) => {
+        const tag = item.tag || "পুরোনো স্মৃতি";
+        const safeCap = (item.caption || "পারিবারিক ছবি").replace(/'/g, "");
+        return `
+          <div class="photo-card">
+            <img src="${item.src}" alt="${safeCap}" onclick="openGalleryLightbox(${idx})" />
+            <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:13px;">${item.caption || "পারিবারিক ছবি"}</div>
+                <span class="photo-tag-badge">${tag}</span>
+              </div>
+              <button class="tab-btn" onclick="openGalleryLightbox(${idx})">View</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+  }
+
+  // 2. Swipeable + Keyboard Lightbox Navigation
+  const lightbox = document.getElementById("lightbox");
+  const closeLbBtn = document.getElementById("closeLightboxBtn");
+  if (lightbox && closeLbBtn && !document.getElementById("lbNavRow")) {
+    const navRow = document.createElement("div");
+    navRow.id = "lbNavRow";
+    navRow.className = "lb-nav-row";
+    navRow.innerHTML = `
+      <button type="button" class="tab-btn" id="lbPrevBtn">← আগের ছবি</button>
+      <span class="lb-counter" id="lbCounter">1 / 1</span>
+      <button type="button" class="tab-btn" id="lbNextBtn">পরের ছবি →</button>
+    `;
+    closeLbBtn.parentElement.insertBefore(navRow, closeLbBtn);
+
+    function syncLightboxSlide() {
+      if (!lbItems.length || lbIndex < 0) return;
+      const cur = lbItems[lbIndex];
+      document.getElementById("lightboxImg").src = cur.src;
+      const tagPart = cur.tag ? ` [${cur.tag}]` : "";
+      document.getElementById("lightboxCaption").textContent = (cur.caption || "পারিবারিক ছবি") + tagPart;
+      document.getElementById("lbCounter").textContent = `${lbIndex + 1} / ${lbItems.length}`;
+      lightbox.classList.add("open");
+    }
+
+    window.openGalleryLightbox = function (idx) {
+      lbItems = galleryList.map((x) => ({ src: x.src, caption: x.caption, tag: x.tag || "পুরোনো স্মৃতি" }));
+      lbIndex = Math.max(0, Math.min(idx, lbItems.length - 1));
+      syncLightboxSlide();
+    };
+
+    document.getElementById("lbPrevBtn").onclick = () => {
+      if (!lbItems.length) return;
+      lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length;
+      syncLightboxSlide();
+    };
+    document.getElementById("lbNextBtn").onclick = () => {
+      if (!lbItems.length) return;
+      lbIndex = (lbIndex + 1) % lbItems.length;
+      syncLightboxSlide();
+    };
+
+    // Keyboard ArrowLeft / ArrowRight
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open") || !lbItems.length) return;
+      if (e.key === "ArrowLeft") document.getElementById("lbPrevBtn").click();
+      if (e.key === "ArrowRight") document.getElementById("lbNextBtn").click();
+    });
+
+    // Touch Swipe support
+    let touchStartX = 0;
+    lightbox.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+      if (Math.abs(dx) > 48) {
+        if (dx > 0) document.getElementById("lbPrevBtn").click();
+        else document.getElementById("lbNextBtn").click();
+      }
+    }, { passive: true });
+  }
+
+  // 3. Member Bio & Legacy Notes inside Editor Panel
+  const openVerifyBtn = document.getElementById("openVerifyBtn");
+  const asidePanel = openVerifyBtn?.closest(".panel");
+  if (asidePanel && !document.getElementById("legacyNotesBox")) {
+    const box = document.createElement("div");
+    box.id = "legacyNotesBox";
+    box.className = "legacy-box";
+    box.innerHTML = `
+      <h4>Member Bio & Legacy Notes</h4>
+      <div class="field" style="margin-bottom:7px;">
+        <label>উপাধি / পরিচিতি</label>
+        <input type="text" id="pTitleTag" placeholder="যেমন: সমাজসেবক, শিক্ষক, আদি গৃহকর্তা" />
+      </div>
+      <div class="field" style="margin-bottom:7px;">
+        <label>পারিবারিক গল্প / জীবনী</label>
+        <textarea id="pBioText" rows="2" placeholder="ছোট পারিবারিক গল্প বা স্মরণীয় ঘটনা..."></textarea>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>স্মরণীয় উক্তি</label>
+        <input type="text" id="pLegacyQuote" placeholder="তাঁর প্রিয় বাণী বা উক্তি..." />
+      </div>
+      <div class="legacy-quote-preview" id="pLegacyPreview">এখানে সদস্যের স্মরণীয় উক্তি দেখা যাবে।</div>
+    `;
+    asidePanel.insertBefore(box, openVerifyBtn);
+
+    const syncLegacyPreview = () => {
+      const q = document.getElementById("pLegacyQuote")?.value.trim();
+      const title = document.getElementById("pTitleTag")?.value.trim();
+      const prev = document.getElementById("pLegacyPreview");
+      if (!prev) return;
+      prev.textContent = q ? `“${q}”${title ? ` — ${title}` : ""}` : "এখানে সদস্যের স্মরণীয় উক্তি দেখা যাবে।";
+    };
+    ["pTitleTag", "pBioText", "pLegacyQuote"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", syncLegacyPreview);
+    });
+
+    // Load member bio/legacy whenever editor renders
+    const _origRenderEditor = window.renderEditor;
+    if (typeof _origRenderEditor === "function") {
+      window.renderEditor = function () {
+        _origRenderEditor();
+        const node = selectedPath?.[selectedPath.length - 1];
+        if (!node) return;
+        document.getElementById("pTitleTag").value = node.titleTag || "";
+        document.getElementById("pBioText").value = node.bio || "";
+        document.getElementById("pLegacyQuote").value = node.legacyQuote || "";
+        syncLegacyPreview();
+      };
+      renderEditor();
+    }
+
+    // Attach bio/legacy to pendingQueue item on confirm
+    const confirmBtn = document.getElementById("confirmQueueBtn");
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", () => {
+        const lastReq = pendingQueue[pendingQueue.length - 1];
+        if (!lastReq) return;
+        lastReq.titleTag = document.getElementById("pTitleTag")?.value.trim() || "";
+        lastReq.bio = document.getElementById("pBioText")?.value.trim() || "";
+        lastReq.legacyQuote = document.getElementById("pLegacyQuote")?.value.trim() || "";
+        saveAll();
+      }, true);
+    }
+
+    // Save bio/legacy on selfApprove
+    const _origSelfApprove = window.selfApprove;
+    if (typeof _origSelfApprove === "function") {
+      window.selfApprove = function (idx) {
+        const item = pendingQueue[idx];
+        const target = item ? (findNodeById(approvedTree, item.targetId) || approvedTree) : null;
+        _origSelfApprove(idx);
+        if (item && target) {
+          target.titleTag = item.titleTag ?? target.titleTag ?? "";
+          target.bio = item.bio ?? target.bio ?? "";
+          target.legacyQuote = item.legacyQuote ?? target.legacyQuote ?? "";
+          saveAll();
+          renderDetails();
+        }
+      };
+    }
+
+    // Show bio/legacy inside Details cards
+    const _origRenderDetails = window.renderDetails;
+    if (typeof _origRenderDetails === "function") {
+      window.renderDetails = function () {
+        _origRenderDetails();
+        const all = flattenNodes(approvedTree);
+        const cards = document.querySelectorAll("#detailsGrid .detail-card");
+        cards.forEach((card, i) => {
+          const n = all[i];
+          if (!n || card.querySelector(".legacy-detail-note")) return;
+          if (n.titleTag || n.bio || n.legacyQuote) {
+            const note = document.createElement("div");
+            note.className = "legacy-detail-note";
+            note.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px dashed rgba(246,201,104,.28);font-size:12px;color:#fde68a;";
+            note.innerHTML = `
+              ${n.titleTag ? `<div><strong>উপাধি:</strong> ${n.titleTag}</div>` : ""}
+              ${n.bio ? `<div style="margin-top:2px;">${n.bio}</div>` : ""}
+              ${n.legacyQuote ? `<div style="margin-top:4px;font-style:italic;">“${n.legacyQuote}”</div>` : ""}
+            `;
+            card.appendChild(note);
+          }
+        });
+      };
+    }
+  }
+
+  if (gallerySec?.classList.contains("active")) renderGallery();
 })();
   </script>
 </body>
